@@ -565,7 +565,7 @@ const CHAT=(()=>{const URLc=window.CHAT_SB||'https://ljuitaosizozpqwqwbhp.supaba
  let abierto=false, pensando=false, quien='', sid='', n=0, msgs=[];
  let cod=null; /* el código de entrada no se guarda aquí: se lee en el momento de la página de la Rutina (mismo sitio) */
  const codigoB=async()=>cod||(cod=window.CHAT_COD||((await (await fetch('/rutina/?c='+Date.now(),{cache:'no-store'})).text()).match(/let codigo='([^']+)';/)||[])[1]||null);
- const api=async(fn,a)=>{const c=await codigoB();if(!c)throw 0;const r=await fetch(URLc+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_codigo:c,...(a||{})})});if(!r.ok){if(r.status===400)cod=null;throw 0}return r.json()};
+ const api=async(fn,a)=>{const c=await codigoB();if(!c)throw 0;const r=await fetch(URLc+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_codigo:c,...(a||{})})});if(!r.ok){if(r.status===400)cod=null;throw 0}const t=await r.text();return t?JSON.parse(t):null};
  const hh=()=>new Date().toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
  const guardar=()=>sessionStorage.setItem('b79chat_'+quien,JSON.stringify({sid,n,msgs:msgs.slice(-40)}));
  function persona(){if(yo&&yo.n!==quien){quien=yo.n;const g=JSON.parse(sessionStorage.getItem('b79chat_'+quien)||'null')||{};sid=g.sid||Math.random().toString(36).slice(2,10);n=g.n||0;msgs=g.msgs||[];pensando=false}}
