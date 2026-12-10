@@ -467,7 +467,7 @@ const BASE={prods:[{n:'Agua',nev:14,alm:48,min:6,precio:4000},{n:'Cerveza',nev:5
 let D=JSON.parse(localStorage.getItem('b79recep_demo')||'null')||JSON.parse(JSON.stringify(BASE));
 const PRECIOS={Gatorade:7000,'Coca-Cola':5000,Cerveza:6000};D.prods.forEach(p=>{if(PRECIOS[p.n])p.precio=PRECIOS[p.n]});D.ventas=D.ventas||[];
 /* Precios y productos que el equipo cambia desde el chat: llegan en config.json y se aplican solos */
-function aplicarConfig(c){let ch=false;Object.entries((c&&c.precios)||{}).forEach(([n,v])=>{let p=D.prods.find(x=>x.n.toLowerCase()===n.toLowerCase());if(!p){p={n,nev:0,alm:0,min:4,precio:v};D.prods.push(p);ch=true}else if(p.precio!==v){p.precio=v;ch=true}});return ch}
+function aplicarConfig(c){let ch=false;const q=((c&&c.quitados)||[]).map(x=>x.toLowerCase()), n0=D.prods.length;D.prods=D.prods.filter(p=>!q.includes(p.n.toLowerCase()));if(D.prods.length!==n0){ch=true;vq={}}Object.entries((c&&c.precios)||{}).forEach(([n,v])=>{let p=D.prods.find(x=>x.n.toLowerCase()===n.toLowerCase());if(!p){p={n,nev:0,alm:0,min:4,precio:v};D.prods.push(p);ch=true}else if(p.precio!==v){p.precio=v;ch=true}});return ch}
 function traerConfig(){fetch('config.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&aplicarConfig(c)){guardar();const e=document.activeElement;if(!e||!/INPUT|TEXTAREA/.test(e.tagName))pintar()}}).catch(()=>{})}
 setTimeout(traerConfig,800);setInterval(traerConfig,45000);
 let yo=JSON.parse(sessionStorage.getItem('b79recep_yo')||'null'), tab='inicio', f={}, ult='';
