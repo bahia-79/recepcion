@@ -284,6 +284,7 @@ details summary{cursor:pointer}
 @media(prefers-reduced-motion:reduce){.cm.pen i,.chp{animation:none}}
 
 .chp{position:relative}.chp header::after{content:'';position:absolute;left:50%;top:6px;width:38px;height:4px;margin-left:-19px;border-radius:9px;background:#d9dde3}
+.cm.accion>div{background:#e9f7ee;box-shadow:inset 0 0 0 1px #9ed3ae;color:#14532d}.cm.construyendo>div{background:#eaf1fb;box-shadow:inset 0 0 0 1px #b6cbe8;color:#122a47}
 
 .areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
 .area{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);border-radius:22px;padding:18px;text-decoration:none;color:var(--tinta);transition:transform .12s}.area:active{transform:scale(.98)}
@@ -581,7 +582,7 @@ const CHAT=(()=>{const URLc=window.CHAT_SB||'https://ljuitaosizozpqwqwbhp.supaba
  <div class="chm" aria-live="polite"></div><p class="chr">Solo temas de Bahía 79 y sus sistemas. Lo demás se bloquea y queda registrado con tu nombre.</p>
  <form><textarea rows="1" maxlength="500" placeholder="Escribe tu duda o tu pedido…" aria-label="Mensaje"></textarea><button class="che" aria-label="Enviar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form></section>`;
  const $=s=>w.querySelector(s), caja=$('.chm'), ta=$('textarea');
- function lista(){caja.innerHTML=(msgs.length?'':`<div class="chv"><i class="chl g">${VEL}</i><b>Hola, ${esc(quien)}</b><span>Pregúntame cómo usar el sistema o pide una mejora. Los cambios pasan primero por la gerencia.</span></div>`)+msgs.map(m=>`<div class="cm ${m.de} ${m.tipo||''}"><div>${esc(m.t).replace(/\n/g,'<br>')}</div><small>${m.de==='yo'?'':({cambio:'Pedido anotado · ',freno:'Frenado · ',bloqueo:'Bloqueado · ',cerrado:'Chat cerrado · '})[m.tipo]||''}${m.h}</small></div>`).join('')+(pensando?'<div class="cm ia pen"><div><i></i><i></i><i></i><em>Pensando…</em></div></div>':'');caja.scrollTop=caja.scrollHeight;$('.chq').textContent='Escribes como '+quien;$('.che').disabled=pensando}
+ function lista(){caja.innerHTML=(msgs.length?'':`<div class="chv"><i class="chl g">${VEL}</i><b>Hola, ${esc(quien)}</b><span>Pregúntame cómo usar el sistema o pide una mejora. Los cambios pasan primero por la gerencia.</span></div>`)+msgs.map(m=>`<div class="cm ${m.de} ${m.tipo||''}"><div>${esc(m.t).replace(/\n/g,'<br>')}</div><small>${m.de==='yo'?'':({accion:'Hecho · ',construyendo:'Construyendo · ',cambio:'Pedido anotado · ',freno:'Frenado · ',bloqueo:'Bloqueado · ',cerrado:'Chat cerrado · '})[m.tipo]||''}${m.h}</small></div>`).join('')+(pensando?'<div class="cm ia pen"><div><i></i><i></i><i></i><em>Pensando…</em></div></div>':'');caja.scrollTop=caja.scrollHeight;$('.chq').textContent='Escribes como '+quien;$('.che').disabled=pensando}
  function abrir(v){abierto=v;$('.chp').hidden=!v;$('.chb').hidden=v;if(v){lista();setTimeout(()=>ta.focus(),60)}}
  async function enviar(){const t=ta.value.trim();if(!t||pensando)return;ta.value='';n++;const mio=n;msgs.push({de:'yo',t,h:hh()});pensando=true;guardar();lista();
   let r=null;try{await api('b79r_buzon_add',{p_hora:hh(),p_quien:quien+' · chat',p_texto:`[CHAT s:${sid} n:${mio} t:${Date.now()}] ${t}`});
@@ -589,7 +590,12 @@ const CHAT=(()=>{const URLc=window.CHAT_SB||'https://ljuitaosizozpqwqwbhp.supaba
    for(let i=0;i<30&&!r;i++){await new Promise(x=>setTimeout(x,2000));const f=await api('b79r_buzon',{}).catch(()=>[]);for(const x of f){const m=String(x.texto||'').match(re);if(m){r={tipo:m[1],t:m[2]};break}}}
    if(!r)r={tipo:'falla',t:'El asistente no está conectado en este momento. Tu mensaje quedó guardado; inténtalo más tarde o avisa a Administración.'}}
   catch(e){r={tipo:'falla',t:'No hay conexión. Revisa el internet e inténtalo de nuevo.'}}
-  msgs.push({de:'ia',tipo:r.tipo,t:r.t,h:hh()});pensando=false;guardar();if(abierto)lista();else $('.chb').classList.add('nuevo')}
+  msgs.push({de:'ia',tipo:r.tipo,t:r.t,h:hh()});pensando=false;if(r.tipo==='construyendo')sessionStorage.setItem('b79chat_esp_'+quien,'1');guardar();if(abierto)lista();else $('.chb').classList.add('nuevo')}
+ /* avisos que llegan después (una mejora que se estaba construyendo) */
+ const vistosA=new Set(JSON.parse(sessionStorage.getItem('b79chat_va')||'[]'));
+ setInterval(async()=>{if(!quien||!sid||!sessionStorage.getItem('b79chat_esp_'+quien))return;const f=await api('b79r_buzon',{}).catch(()=>[]), re=new RegExp('^\\[CHAT-A s:'+sid+' k:(\\w+) t:(\\w+)\\] ([\\s\\S]*)$');let n0=msgs.length;
+  for(const x of f||[]){const m=String(x.texto||'').match(re);if(m&&!vistosA.has(m[1])){vistosA.add(m[1]);msgs.push({de:'ia',tipo:m[2],t:m[3],h:hh()});sessionStorage.removeItem('b79chat_esp_'+quien)}}
+  if(msgs.length!==n0){sessionStorage.setItem('b79chat_va',JSON.stringify([...vistosA]));guardar();if(abierto)lista();else $('.chb').classList.add('nuevo')}},12000);
  /* mover el chat: se arrastra desde el encabezado (o desde el botón) y recuerda dónde quedó */
  let movido=false;const pos=JSON.parse(localStorage.getItem('b79chat_pos')||'null');
  function poner(x,y){const r=w.getBoundingClientRect();x=Math.max(6,Math.min(innerWidth-r.width-6,x));y=Math.max(6,Math.min(innerHeight-r.height-6,y));w.style.left=x+'px';w.style.top=y+'px';w.style.bottom='auto';return [x,y]}
