@@ -745,7 +745,7 @@ const CHAT=(()=>{const URLc=window.CHAT_SB||'https://ljuitaosizozpqwqwbhp.supaba
  $('.chmic').onclick=()=>oyendo?parar():dictar();
  function dictar(){if(!SR||oyendo)return;
   try{rec=new SR();rec.lang='es-CO';rec.interimResults=true;rec.continuous=true;base=ta.value?ta.value.trim()+' ':'';
-   rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;ta.value=(base+t).slice(0,500);porVoz=true;$('.cho span').textContent='Te escucho: «'+t.slice(-46)+'»'};
+   rec.onresult=e=>{const fs=[];let ult='';for(let i=0;i<e.results.length;i++){const x=e.results[i][0].transcript.trim();if(!x)continue;if(e.results[i].isFinal){const k=fs.length-1;if(k>=0&&x.toLowerCase().startsWith(fs[k].toLowerCase()))fs[k]=x;else if(k<0||!fs[k].toLowerCase().endsWith(x.toLowerCase()))fs.push(x)}else ult=x}let t=(fs.join(' ')+' '+ult).trim().replace(/\b(\S+)(\s+\1\b){2,}/gi,'$1');ta.value=(base+t).slice(0,500);porVoz=true;$('.cho span').textContent='Te escucho: «'+t.slice(-46)+'»'};
    rec.onerror=e=>{oir(false);$('.chr').hidden=false;$('.chr').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'Falta permitir el micrófono en este navegador (toca el candado junto a la dirección).':'No te pude oír. Toca el micrófono e intenta de nuevo.'};
    rec.onend=()=>{oir(false);ta.focus()};$('.cho span').textContent='Te escucho… habla ahora';rec.start();oir(true)}catch(e){oir(false)}}
  /* dejar presionada la barra espaciadora (0,35 s) también dicta; al soltar, para */
