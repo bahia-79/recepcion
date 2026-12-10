@@ -290,6 +290,7 @@ details summary{cursor:pointer}
 .cho{display:flex;align-items:center;gap:4px;margin:0 12px;padding:9px 14px;border-radius:14px;background:#fdecec;color:#a11b1b;font-size:13.5px;font-weight:600}.cho span{margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cho i{width:4px;height:16px;border-radius:3px;background:#d92d20;animation:chBar .9s ease-in-out infinite}.cho i:nth-child(2){animation-delay:.12s}.cho i:nth-child(3){animation-delay:.24s}.cho i:nth-child(4){animation-delay:.36s}.cho i:nth-child(5){animation-delay:.48s}
 @keyframes chBar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.chz{flex:none;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:#eaf1fb;color:#122a47}.chz.no{background:#f3f4f6;color:#a1a1a6}
 /* ===== Estilo Apple en toda la app de Recepción (10-dic): baldosas de color del sistema con símbolo blanco ===== */
 [data-k]{--k:#8e8e93}[data-k=hk]{--k:#40c8e0}[data-k=nevera]{--k:#0a84ff}[data-k=vou]{--k:#ff9f0a}[data-k=menor]{--k:#30d158}[data-k=fuerte]{--k:#bf5af2}[data-k=rep]{--k:#ff375f}[data-k=inicio]{--k:#8e8e93}
 .tabs button[data-k] svg{box-sizing:border-box;width:28px;height:28px;padding:5.5px;border-radius:7.5px;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--k) 80%,#fff),var(--k) 55%,color-mix(in srgb,var(--k) 85%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 1px 3px rgba(0,0,0,.18);stroke-width:2.2;flex:none}
@@ -701,29 +702,34 @@ const CHAT=(()=>{const URLc=window.CHAT_SB||'https://ljuitaosizozpqwqwbhp.supaba
  function persona(){if(yo&&yo.n!==quien){quien=yo.n;const g=JSON.parse(sessionStorage.getItem('b79chat_'+quien)||'null')||{};sid=g.sid||Math.random().toString(36).slice(2,10);n=g.n||0;msgs=g.msgs||[];pensando=false}}
  const w=document.createElement('div');w.id='chatw';document.body.appendChild(w);
  w.innerHTML=`<button class="chb" aria-label="Abrir el chat del asistente"><i>${VEL}</i><span>Asistente</span></button>
- <section class="chp" aria-label="Asistente de Bahía 79" hidden><header><i class="chl">${VEL}</i><div><b>Asistente Bahía 79</b><span class="chq"></span></div><button class="chx" aria-label="Cerrar el chat">×</button></header>
+ <section class="chp" aria-label="Asistente de Bahía 79" hidden><header><i class="chl">${VEL}</i><div><b>Asistente Bahía 79</b><span class="chq"></span></div><button class="chz" aria-label="Encender o apagar la voz" title="Voz"></button><button class="chx" aria-label="Cerrar el chat">×</button></header>
  <div class="chm" aria-live="polite"></div><p class="chr">Solo temas de Bahía 79 y sus sistemas. Lo demás se bloquea y queda registrado con tu nombre.</p>
  <div class="cho" hidden><i></i><i></i><i></i><i></i><i></i><span>Te escucho… habla ahora</span></div>
  <form><button type="button" class="chmic" aria-label="Hablar por el micrófono" title="Hablar"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/></svg></button><textarea rows="1" maxlength="500" placeholder="Escribe, o deja presionado espacio…" aria-label="Mensaje"></textarea><button class="che" aria-label="Enviar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form></section>`;
  const $=s=>w.querySelector(s), caja=$('.chm'), ta=$('textarea');
- function lista(){caja.innerHTML=(msgs.length?'':`<div class="chv"><i class="chl g">${VEL}</i><b>Hola, ${esc(quien)}</b><span>Pregúntame cómo usar el sistema, pídeme un precio, una orden de habitación o una mejora. Puedes escribir o tocar el micrófono.</span></div>`)+msgs.map(m=>`<div class="cm ${m.de} ${m.tipo||''}"><div>${esc(m.t).replace(/\n/g,'<br>')}</div><small>${m.de==='yo'?'':({accion:'Hecho · ',construyendo:'Construyendo · ',cambio:'Pedido anotado · ',freno:'Frenado · ',bloqueo:'Bloqueado · ',cerrado:'Chat cerrado · '})[m.tipo]||''}${m.h}</small></div>`).join('')+(pensando?'<div class="cm ia pen"><div><i></i><i></i><i></i><em>Pensando…</em></div></div>':'');caja.scrollTop=caja.scrollHeight;$('.chq').textContent='Escribes como '+quien;$('.che').disabled=pensando}
+ function lista(){caja.innerHTML=(msgs.length?'':`<div class="chv"><i class="chl g">${VEL}</i><b>Hola, ${esc(quien)}</b><span>Pregúntame cómo usar el sistema, pídeme un precio, una orden de habitación o una mejora. Escribe, o deja presionada la barra espaciadora y háblame: te respondo en voz alta.</span></div>`)+msgs.map(m=>`<div class="cm ${m.de} ${m.tipo||''}"><div>${esc(m.t).replace(/\n/g,'<br>')}</div><small>${m.de==='yo'?'':({accion:'Hecho · ',construyendo:'Construyendo · ',cambio:'Pedido anotado · ',freno:'Frenado · ',bloqueo:'Bloqueado · ',cerrado:'Chat cerrado · '})[m.tipo]||''}${m.h}</small></div>`).join('')+(pensando?'<div class="cm ia pen"><div><i></i><i></i><i></i><em>Pensando…</em></div></div>':'');caja.scrollTop=caja.scrollHeight;$('.chq').textContent='Escribes como '+quien;$('.che').disabled=pensando}
  function abrir(v){if(v&&yo)persona();abierto=v;$('.chp').hidden=!v;$('.chb').hidden=v;if(v){lista();setTimeout(()=>ta.focus(),60)}}
- async function enviar(){const t=ta.value.trim();if(!t||pensando)return;ta.value='';n++;const mio=n;msgs.push({de:'yo',t,h:hh()});pensando=true;guardar();lista();
-  let r=null;try{await api('b79r_buzon_add',{p_hora:hh(),p_quien:quien+' · chat',p_texto:`[CHAT s:${sid} n:${mio} t:${Date.now()}] ${t}`});
+ /* voz: lo dictado se responde hablando; el botón del parlante la apaga */
+ let porVoz=false, vozOn=localStorage.getItem('b79voz')!=='no';
+ const hablar=t=>{if(!vozOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[«»*_#]/g,'').replace(/\$\s?([\d.]+)/g,'$1 pesos').slice(0,420)), v=speechSynthesis.getVoices().filter(x=>/^es/i.test(x.lang));u.voice=v.find(x=>/Paulina|Mónica|Monica|Google español/i.test(x.name))||v.find(x=>/CO|MX|US|419/.test(x.lang))||v[0]||null;u.lang=u.voice?u.voice.lang:'es-CO';u.rate=1.05;speechSynthesis.speak(u)}catch(e){}};
+ /* foto corta de lo que hay en el sistema, para que el asistente pueda responder con datos */
+ const foto=()=>{try{const h=new Date().toLocaleDateString('sv-SE'), v=D.ventas.filter(x=>x.f===h), p=D.vou.filter(x=>x.f===h);return JSON.stringify({voz:porVoz?1:0,area:tab,nevera:D.prods.map(x=>[x.n,x.nev,x.alm,x.precio]),ventasHoy:[v.length,v.reduce((a,x)=>a+x.total,0)],porPago:['Efectivo','Transferencia','Datáfono'].map(k=>v.filter(x=>x.fp===k).reduce((a,x)=>a+x.total,0)),pagosHoy:[p.length,p.reduce((a,x)=>a+x.t,0),p.filter(x=>!x.foto).length],cajaMenor:D.menor.saldo,cajaFuerte:D.fuerte.saldo}).slice(0,900)}catch(e){return JSON.stringify({voz:porVoz?1:0})}};
+ async function enviar(){const t=ta.value.trim();if(!t||pensando)return;const dicho=porVoz, extra=' ⟦'+foto()+'⟧';porVoz=false;ta.value='';n++;const mio=n;msgs.push({de:'yo',t,h:hh()});pensando=true;guardar();lista();
+  let r=null;try{await api('b79r_buzon_add',{p_hora:hh(),p_quien:quien+' · chat',p_texto:`[CHAT s:${sid} n:${mio} t:${Date.now()}] ${t}${extra}`});
    const re=new RegExp('^\\[CHAT-R s:'+sid+' n:'+mio+' t:(\\w+)\\] ([\\s\\S]*)$');
    for(let i=0;i<30&&!r;i++){await new Promise(x=>setTimeout(x,2000));const f=await api('b79r_buzon',{}).catch(()=>[]);for(const x of f){const m=String(x.texto||'').match(re);if(m){r={tipo:m[1],t:m[2]};break}}}
    if(!r)r={tipo:'falla',t:'El asistente no está conectado en este momento. Tu mensaje quedó guardado; inténtalo más tarde o avisa a Administración.'}}
   catch(e){r={tipo:'falla',t:'No hay conexión. Revisa el internet e inténtalo de nuevo.'}}
-  msgs.push({de:'ia',tipo:r.tipo,t:r.t,h:hh()});pensando=false;if(r.tipo==='construyendo')sessionStorage.setItem('b79chat_esp_'+quien,'1');guardar();if(abierto)lista();else $('.chb').classList.add('nuevo')}
+  msgs.push({de:'ia',tipo:r.tipo,t:r.t,h:hh()});pensando=false;if(dicho)hablar(r.t);if(r.tipo==='construyendo')sessionStorage.setItem('b79chat_esp_'+quien,'1');guardar();if(abierto)lista();else $('.chb').classList.add('nuevo')}
  /* avisos que llegan después (una mejora que se estaba construyendo) */
  const vistosA=new Set(JSON.parse(sessionStorage.getItem('b79chat_va')||'[]'));
  setInterval(async()=>{if(!quien||!sid||!sessionStorage.getItem('b79chat_esp_'+quien))return;const f=await api('b79r_buzon',{}).catch(()=>[]), re=new RegExp('^\\[CHAT-A s:'+sid+' k:(\\w+) t:(\\w+)\\] ([\\s\\S]*)$');let n0=msgs.length;
-  for(const x of f||[]){const m=String(x.texto||'').match(re);if(m&&!vistosA.has(m[1])){vistosA.add(m[1]);msgs.push({de:'ia',tipo:m[2],t:m[3],h:hh()});sessionStorage.removeItem('b79chat_esp_'+quien)}}
+  for(const x of f||[]){const m=String(x.texto||'').match(re);if(m&&!vistosA.has(m[1])){vistosA.add(m[1]);msgs.push({de:'ia',tipo:m[2],t:m[3],h:hh()});hablar(m[3]);sessionStorage.removeItem('b79chat_esp_'+quien)}}
   if(msgs.length!==n0){sessionStorage.setItem('b79chat_va',JSON.stringify([...vistosA]));guardar();if(abierto)lista();else $('.chb').classList.add('nuevo')}},12000);
  /* mover el chat: se arrastra desde el encabezado (o desde el botón) y recuerda dónde quedó */
  let movido=false;const pos=JSON.parse(localStorage.getItem('b79chat_pos')||'null');
  function poner(x,y){const r=w.getBoundingClientRect();x=Math.max(6,Math.min(innerWidth-r.width-6,x));y=Math.max(6,Math.min(innerHeight-r.height-6,y));w.style.left=x+'px';w.style.top=y+'px';w.style.bottom='auto';return [x,y]}
- function arrastre(el){el.style.touchAction='none';el.addEventListener('pointerdown',e=>{if(e.target.closest('.chx'))return;const r=w.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top, x0=e.clientX, y0=e.clientY;movido=false;let p=null;
+ function arrastre(el){el.style.touchAction='none';el.addEventListener('pointerdown',e=>{if(e.target.closest('.chx,.chz'))return;const r=w.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top, x0=e.clientX, y0=e.clientY;movido=false;let p=null;
    const mv=ev=>{if(!movido&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<6)return;movido=true;p=poner(ev.clientX-dx,ev.clientY-dy);ev.preventDefault()};
    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(p)localStorage.setItem('b79chat_pos',JSON.stringify(p))};
    addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)})}
@@ -739,14 +745,20 @@ const CHAT=(()=>{const URLc=window.CHAT_SB||'https://ljuitaosizozpqwqwbhp.supaba
  $('.chmic').onclick=()=>oyendo?parar():dictar();
  function dictar(){if(!SR||oyendo)return;
   try{rec=new SR();rec.lang='es-CO';rec.interimResults=true;rec.continuous=true;base=ta.value?ta.value.trim()+' ':'';
-   rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;ta.value=(base+t).slice(0,500);$('.cho span').textContent='Te escucho: «'+t.slice(-46)+'»'};
+   rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;ta.value=(base+t).slice(0,500);porVoz=true;$('.cho span').textContent='Te escucho: «'+t.slice(-46)+'»'};
    rec.onerror=e=>{oir(false);$('.chr').hidden=false;$('.chr').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'Falta permitir el micrófono en este navegador (toca el candado junto a la dirección).':'No te pude oír. Toca el micrófono e intenta de nuevo.'};
    rec.onend=()=>{oir(false);ta.focus()};$('.cho span').textContent='Te escucho… habla ahora';rec.start();oir(true)}catch(e){oir(false)}}
  /* dejar presionada la barra espaciadora (0,35 s) también dicta; al soltar, para */
  let espT=0, espOn=false;
  ta.addEventListener('keydown',e=>{if(e.code!=='Space'||!SR)return;if(e.repeat){e.preventDefault();return}espT=setTimeout(()=>{espOn=true;ta.value=ta.value.replace(/ $/,'');dictar()},350)});
- ta.addEventListener('keyup',e=>{if(e.code!=='Space')return;clearTimeout(espT);if(espOn){espOn=false;setTimeout(parar,250)}});
+ ta.addEventListener('keyup',e=>{if(e.code!=='Space')return;clearTimeout(espT);if(espOn){espOn=false;setTimeout(()=>{parar();setTimeout(()=>{if(porVoz&&ta.value.trim())enviar()},450)},350)}});
+ let gT=0, gOn=false;
+ addEventListener('keydown',e=>{if(e.code!=='Space'||!SR||w.hidden||e.repeat||/INPUT|TEXTAREA|SELECT|BUTTON/.test((e.target.tagName||''))||e.target.isContentEditable)return;e.preventDefault();gT=setTimeout(()=>{gOn=true;if(!abierto)abrir(true);dictar()},350)});
+ addEventListener('keyup',e=>{if(e.code!=='Space')return;clearTimeout(gT);if(gOn){gOn=false;setTimeout(()=>{parar();setTimeout(()=>{if(porVoz&&ta.value.trim())enviar()},450)},350)}});
  ta.addEventListener('blur',()=>{clearTimeout(espT);if(espOn){espOn=false;parar()}});
+ const pz=()=>{$('.chz').innerHTML=vozOn?'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>':'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/></svg>';$('.chz').classList.toggle('no',!vozOn)};pz();
+ $('.chz').onclick=()=>{vozOn=!vozOn;localStorage.setItem('b79voz',vozOn?'si':'no');if(!vozOn&&window.speechSynthesis)speechSynthesis.cancel();pz()};
+ window.B79VOZ=()=>vozOn;
  $('form').onsubmit=e=>{e.preventDefault();if(oyendo){try{rec.stop()}catch(x){}}enviar()};ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();enviar()}};
  setInterval(()=>{const B=document.body, ver=!!yo&&(!B.classList.contains('jv')||B.classList.contains('j-area'));if(ver)persona();w.hidden=!ver;if(!ver&&abierto)abrir(false)},400);w.hidden=true;
  return {abrir,enviar}})();
@@ -755,7 +767,7 @@ const AR=[{k:'hk',e:'jhk',n:'Housekeeping',c:'#40c8e0',url:'https://bahia-79.git
 const J={fase:'offline',cam:null,lm:null,raf:0,audio:null};
 const jv=document.getElementById('jv'), B=document.body;
 function bip(f,d,l,w){try{J.audio=J.audio||new (window.AudioContext||window.webkitAudioContext)();if(J.audio.state==='suspended')J.audio.resume();const o=J.audio.createOscillator(),g=J.audio.createGain();o.type=w||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,J.audio.currentTime+d);g.gain.exponentialRampToValueAtTime(.12,J.audio.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,J.audio.currentTime+d+l);o.connect(g);g.connect(J.audio.destination);o.start(J.audio.currentTime+d);o.stop(J.audio.currentTime+d+l+.02)}catch(e){}}
-function decir(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t), v=speechSynthesis.getVoices().filter(x=>/^es/i.test(x.lang));u.voice=v.find(x=>/CO|MX|US|419/.test(x.lang))||v[0]||null;u.lang=u.voice?u.voice.lang:'es-CO';u.rate=1.02;u.pitch=.9;speechSynthesis.speak(u)}catch(e){}}
+function decir(t){if(window.B79VOZ&&!B79VOZ())return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t), v=speechSynthesis.getVoices().filter(x=>/^es/i.test(x.lang));u.voice=v.find(x=>/CO|MX|US|419/.test(x.lang))||v[0]||null;u.lang=u.voice?u.voice.lang:'es-CO';u.rate=1.02;u.pitch=.9;speechSynthesis.speak(u)}catch(e){}}
 function fase(x){J.fase=x;B.classList.toggle('j-mapa',x==='mapa');({offline:puerta,scan:escaneo,quien:quienEres,boot:arranque,mapa:hud})[x]()}
 const reloj=()=>{const n=new Date();return `<b>${n.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</b><span>${n.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})}</span>`};
 setInterval(()=>{const c=document.querySelector('.ig-clock');if(c)c.innerHTML=reloj()},1000);
@@ -810,7 +822,11 @@ function hud(){if(J.fase!=='mapa')return;const w=innerWidth,h=innerHeight,al=AR.
  ${AR.map((a,i)=>{const [x,y]=pos(i,w,h),[t,m]=estadoArea(a.k);return `<button class="jl ${m?'al':''}" style="--c:${a.c};left:${x}px;top:${y}px;animation-delay:${i*.09}s" onclick="abrirArea('${a.k}')"><i class="jl-c"></i><em class="jl-i">${I(a.e,25)}</em><div class="jl-t"><b>${a.n}</b><span>${t}</span></div></button>`}).join('')}
  <div class="jh-state">Toca un área para abrirla</div>`}
 addEventListener('resize',()=>{if(J.fase==='mapa'&&!B.classList.contains('j-area'))hud()});
-function abrirArea(k){const a=AR.find(x=>x.k===k);bip(880,0,.08);if(a.url){window.open(a.url,'_blank','noopener');return}tab=k;f={};B.classList.add('j-area');pintar();scrollTo(0,0)}
+function abrirArea(k){const a=AR.find(x=>x.k===k);bip(880,0,.08);if(a.url){window.open(a.url,'_blank','noopener');return}tab=k;f={};B.classList.add('j-area');pintar();scrollTo(0,0);if(k==='rep')decir(resumenVoz())}
+/* la voz reporta: avisos importantes y el resumen al abrir Reportes */
+const aviso0=aviso;aviso=function(t,ms){aviso0(t,ms);if((ms||0)>=3000)decir(String(t).replace(/\$\s?([\d.]+)/g,'$1 pesos'))};
+function resumenVoz(){const h=hoy(), v=D.ventas.filter(x=>x.f===h), p=D.vou.filter(x=>x.f===h), fl=faltan(), sf=p.filter(x=>!x.foto).length;
+ return 'Reporte de hoy. '+(v.length?v.length+(v.length===1?' venta':' ventas')+' de nevera por '+v.reduce((a,x)=>a+x.total,0).toLocaleString('es-CO')+' pesos. ':'Sin ventas de nevera todavía. ')+(p.length?p.length+(p.length===1?' pago registrado':' pagos registrados')+(sf?', '+sf+' sin foto. ':'. '):'Sin pagos registrados. ')+(fl.length?'Falta en la nevera: '+fl.map(x=>x.n).join(', ')+'.':'La nevera está completa.')}
 /* la app blanca vive dentro del mapa: el logo vuelve al mapa y «Cambiar» bloquea */
 const pintar0=pintar;
 pintar=function(){if(yo&&tab==='inicio'){B.classList.remove('j-area');tab='nevera';return hud()}pintar0()};
