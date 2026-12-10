@@ -267,7 +267,7 @@ details summary{cursor:pointer}
 .chb.nuevo::after{content:'';width:11px;height:11px;border-radius:50%;background:#E6CB86;box-shadow:0 0 0 4px rgba(230,203,134,.35)}
 .chp{width:min(380px,calc(100vw - 24px));height:min(580px,calc(100dvh - 110px));background:#fff;color:#1d1d1f;border-radius:24px;box-shadow:0 24px 70px rgba(18,42,71,.35),0 0 0 1px rgba(18,42,71,.08);display:flex;flex-direction:column;overflow:hidden;animation:chin .22s ease-out}
 @keyframes chin{from{opacity:0;transform:translateY(14px) scale(.97)}}
-.chp header{all:unset;box-sizing:border-box;display:flex;flex:none;align-items:center;gap:12px;padding:14px 14px 12px;border-bottom:1px solid #eef0f3;background:#fff}.chp header b{display:block;font-size:16px;color:#122a47;letter-spacing:-.01em}.chp header span{font-size:12.5px;color:#86868b}.chp header div{flex:1;min-width:0}
+.chp header{all:unset;user-select:none;-webkit-user-select:none;box-sizing:border-box;display:flex;flex:none;align-items:center;gap:12px;padding:14px 14px 12px;border-bottom:1px solid #eef0f3;background:#fff}.chp header b{display:block;font-size:16px;color:#122a47;letter-spacing:-.01em}.chp header span{font-size:12.5px;color:#86868b}.chp header div{flex:1;min-width:0}
 .chx{flex:none;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:#f3f4f6;font-size:22px;line-height:1;color:#424245}
 .chm{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#fff}
 .chv{margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 18px}.chv .g{width:64px;height:64px}.chv .g svg{width:38px;height:38px}.chv b{font-size:19px;color:#122a47}.chv span{font-size:14px;color:#6e6e73;line-height:1.45}
@@ -282,6 +282,8 @@ details summary{cursor:pointer}
 .che{flex:none;width:46px;height:46px;border-radius:50%;background:#122a47;color:#E6CB86;display:flex;align-items:center;justify-content:center}.che:disabled{opacity:.4}
 @media(max-width:520px){#chatw{left:12px;bottom:12px}}
 @media(prefers-reduced-motion:reduce){.cm.pen i,.chp{animation:none}}
+
+.chp{position:relative}.chp header::after{content:'';position:absolute;left:50%;top:6px;width:38px;height:4px;margin-left:-19px;border-radius:9px;background:#d9dde3}
 
 .areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
 .area{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);border-radius:22px;padding:18px;text-decoration:none;color:var(--tinta);transition:transform .12s}.area:active{transform:scale(.98)}
@@ -464,6 +466,10 @@ const BASE={prods:[{n:'Agua',nev:14,alm:48,min:6,precio:4000},{n:'Cerveza',nev:5
  nevLog:[],ventas:[],turnos:[],vou:[],menor:{saldo:300000,mov:[]},fuerte:{saldo:0,mov:[]}};
 let D=JSON.parse(localStorage.getItem('b79recep_demo')||'null')||JSON.parse(JSON.stringify(BASE));
 const PRECIOS={Gatorade:7000,'Coca-Cola':5000,Cerveza:6000};D.prods.forEach(p=>{if(PRECIOS[p.n])p.precio=PRECIOS[p.n]});D.ventas=D.ventas||[];
+/* Precios y productos que el equipo cambia desde el chat: llegan en config.json y se aplican solos */
+function aplicarConfig(c){let ch=false;Object.entries((c&&c.precios)||{}).forEach(([n,v])=>{let p=D.prods.find(x=>x.n.toLowerCase()===n.toLowerCase());if(!p){p={n,nev:0,alm:0,min:4,precio:v};D.prods.push(p);ch=true}else if(p.precio!==v){p.precio=v;ch=true}});return ch}
+function traerConfig(){fetch('config.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&aplicarConfig(c)){guardar();const e=document.activeElement;if(!e||!/INPUT|TEXTAREA/.test(e.tagName))pintar()}}).catch(()=>{})}
+setTimeout(traerConfig,800);setInterval(traerConfig,45000);
 let yo=JSON.parse(sessionStorage.getItem('b79recep_yo')||'null'), tab='inicio', f={}, ult='';
 const guardar=()=>{try{localStorage.setItem('b79recep_demo',JSON.stringify(D))}catch(e){aviso('La foto pesa mucho para la muestra',3000)}};
 function aviso(t,ms){document.querySelectorAll('.aviso').forEach(x=>x.remove());const d=document.createElement('div');d.className='aviso';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2200)}
@@ -584,7 +590,17 @@ const CHAT=(()=>{const URLc=window.CHAT_SB||'https://ljuitaosizozpqwqwbhp.supaba
    if(!r)r={tipo:'falla',t:'El asistente no está conectado en este momento. Tu mensaje quedó guardado; inténtalo más tarde o avisa a Administración.'}}
   catch(e){r={tipo:'falla',t:'No hay conexión. Revisa el internet e inténtalo de nuevo.'}}
   msgs.push({de:'ia',tipo:r.tipo,t:r.t,h:hh()});pensando=false;guardar();if(abierto)lista();else $('.chb').classList.add('nuevo')}
- $('.chb').onclick=()=>{$('.chb').classList.remove('nuevo');abrir(true)};$('.chx').onclick=()=>abrir(false);
+ /* mover el chat: se arrastra desde el encabezado (o desde el botón) y recuerda dónde quedó */
+ let movido=false;const pos=JSON.parse(localStorage.getItem('b79chat_pos')||'null');
+ function poner(x,y){const r=w.getBoundingClientRect();x=Math.max(6,Math.min(innerWidth-r.width-6,x));y=Math.max(6,Math.min(innerHeight-r.height-6,y));w.style.left=x+'px';w.style.top=y+'px';w.style.bottom='auto';return [x,y]}
+ function arrastre(el){el.style.touchAction='none';el.addEventListener('pointerdown',e=>{if(e.target.closest('.chx'))return;const r=w.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top, x0=e.clientX, y0=e.clientY;movido=false;let p=null;
+   const mv=ev=>{if(!movido&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<6)return;movido=true;p=poner(ev.clientX-dx,ev.clientY-dy);ev.preventDefault()};
+   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(p)localStorage.setItem('b79chat_pos',JSON.stringify(p))};
+   addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)})}
+ arrastre($('header'));arrastre($('.chb'));$('header').style.cursor='move';
+ const reubicar=()=>{if(w.style.top)requestAnimationFrame(()=>poner(parseFloat(w.style.left),parseFloat(w.style.top)))};addEventListener('resize',reubicar);
+ if(pos){w.style.left=pos[0]+'px';w.style.top=pos[1]+'px';w.style.bottom='auto'}
+ $('.chb').onclick=()=>{if(movido){movido=false;return}$('.chb').classList.remove('nuevo');abrir(true);reubicar()};$('.chx').onclick=()=>abrir(false);
  $('form').onsubmit=e=>{e.preventDefault();enviar()};ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();enviar()}};
  setInterval(()=>{const B=document.body, ver=!!yo&&(!B.classList.contains('jv')||B.classList.contains('j-area'));if(ver)persona();w.hidden=!ver;if(!ver&&abierto)abrir(false)},400);w.hidden=true;
  return {abrir,enviar}})();
