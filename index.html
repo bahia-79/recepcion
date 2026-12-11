@@ -344,6 +344,15 @@ details summary{cursor:pointer}
  #alarma button{width:auto;padding:10px 14px;font-size:14px;white-space:nowrap}
  body.con-alarma .jh-top{padding-top:94px!important}body.con-alarma.j-area{padding-top:68px}}
 
+/* pop al tocar + o − */
+.rt .step button.pop{animation:rtpop .34s cubic-bezier(.3,1.6,.5,1)}
+.rt .step input.salta{animation:rtsalta .3s cubic-bezier(.3,1.5,.5,1)}
+.rt .rtchip{position:absolute;left:50%;top:-6px;translate:-50% 0;padding:3px 9px;border-radius:999px;background:#0071e3;color:#fff;font:700 13px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;line-height:1.2;pointer-events:none;white-space:nowrap;box-shadow:0 6px 14px rgba(0,113,227,.35);animation:rtchip .62s cubic-bezier(.2,.8,.2,1) forwards;z-index:3}
+@keyframes rtpop{0%{transform:scale(1)}35%{transform:scale(1.28)}70%{transform:scale(.94)}100%{transform:scale(1)}}
+@keyframes rtsalta{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes rtchip{0%{opacity:0;transform:translateY(8px) scale(.5)}25%{opacity:1;transform:translateY(-14px) scale(1.12)}60%{opacity:1;transform:translateY(-22px) scale(1)}100%{opacity:0;transform:translateY(-34px) scale(.9)}}
+@media(prefers-reduced-motion:reduce){.rt .step button.pop,.rt .step input.salta{animation:none}.rt .rtchip{animation-duration:.01s}}
+
 .areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
 .area{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);border-radius:22px;padding:18px;text-decoration:none;color:var(--tinta);transition:transform .12s}.area:active{transform:scale(.98)}
 .area .tile{width:46px;height:46px;border-radius:13px;background:var(--tinta);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
@@ -701,7 +710,8 @@ function contar(){D.prods.forEach((p,i)=>{const a=parseInt(f['n'+i],10), b=parse
 /* ---------- Reporte rápido del turno (10-dic): todo con clics, números ya puestos ---------- */
 let rq={}, nevMas=false;
 const rtV=i=>rq['v'+i]||0, rtL=i=>rq['l'+i]||0, rtN=i=>rq['n'+i]!==undefined?rq['n'+i]:Math.max(0,D.prods[i].nev+rtL(i)-rtV(i)), rtA=i=>rq['a'+i]!==undefined?rq['a'+i]:D.prods[i].alm;
-function rtMas(k,i,d){const v=Math.max(0,(k==='v'?rtV(i):k==='l'?rtL(i):k==='n'?rtN(i):rtA(i))+d);rq[k+i]=v;pintar()}
+function rtMas(k,i,d){const v=Math.max(0,(k==='v'?rtV(i):k==='l'?rtL(i):k==='n'?rtN(i):rtA(i))+d);rq[k+i]=v;pintar();rtPop(k,i,d)}
+function rtPop(k,i,d){const b=[...document.querySelectorAll('.rt .step button')].find(x=>x.getAttribute('onclick')===`rtMas('${k}',${i},${d})`), n=document.getElementById('rt'+k+i);if(n)n.classList.add('salta');if(!b)return;b.classList.add('pop');if(!window.rtRap){const c=document.createElement('span');c.className='rtchip';c.textContent=d>0?'+1':'−1';b.appendChild(c)}}
 function rtSet(k,i,x){const v=parseInt(String(x).replace(/\D/g,''),10);rq[k+i]=isNaN(v)?0:Math.min(9999,v);pintar()}
 function rtPasar(i,c){const p=D.prods[i];c=Math.min(c,p.alm);if(c<1)return aviso('No queda '+p.n+' en el almacén');p.alm-=c;p.nev+=c;delete rq['n'+i];delete rq['a'+i];nlog(p.n,'rellenar',c);pintar();aviso(c+' '+p.n+' pasaron a la nevera',2200)}
 const rtTotal=()=>D.prods.reduce((n,p,i)=>n+rtV(i)*p.precio,0);
@@ -891,8 +901,8 @@ function asis(){asD();const dia=asF||hoy(), esHoy=dia===hoy(), l=asDia(dia), den
 /* ---------- Dejar presionado + o − (10-dic): sube rápido y acelera ---------- */
 (function(){let bt=null,attr='',t0=null,t1=null,n=0,corrio=0;
  const actual=()=>[...document.querySelectorAll('.rt .step button')].find(b=>b.getAttribute('onclick')===attr);
- const fin=()=>{clearTimeout(t0);clearTimeout(t1);t0=t1=null;document.querySelectorAll('.step button.espera,.step button.corre').forEach(b=>b.classList.remove('espera','corre'));if(n)corrio=Date.now();bt=null;n=0};
- const paso=()=>{try{new Function(attr)()}catch(e){return fin()}n++;const b=actual();if(!b)return fin();b.classList.add('corre');if(navigator.vibrate&&n%5===1)try{navigator.vibrate(4)}catch(e){}
+ const fin=()=>{clearTimeout(t0);clearTimeout(t1);t0=t1=null;document.querySelectorAll('.step button.espera,.step button.corre').forEach(b=>b.classList.remove('espera','corre'));if(n)corrio=Date.now();bt=null;n=0;window.rtRap=0};
+ const paso=()=>{window.rtRap=1;try{new Function(attr)()}catch(e){return fin()}n++;const b=actual();if(!b)return fin();b.classList.add('corre');if(navigator.vibrate&&n%5===1)try{navigator.vibrate(4)}catch(e){}
   t1=setTimeout(paso,n<6?130:n<16?80:n<40?45:25)};
  addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.rt .step button');if(!b||(e.button&&e.button!==0))return;fin();bt=b;attr=b.getAttribute('onclick')||'';if(!/^rtMas\(/.test(attr))return;b.classList.add('espera');t0=setTimeout(paso,420)},true);
  ['pointerup','pointercancel','touchend','touchcancel','mouseup','blur'].forEach(ev=>addEventListener(ev,fin,true));
