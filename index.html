@@ -834,7 +834,7 @@ const CHAT=(()=>{const URLc=window.CHAT_SB||'https://ljuitaosizozpqwqwbhp.supaba
   let r=null;try{await api('b79r_buzon_add',{p_hora:hh(),p_quien:quien+' · chat',p_texto:`[CHAT s:${sid} n:${mio} t:${Date.now()}] ${t}${extra}`});
    const re=new RegExp('^\\[CHAT-R s:'+sid+' n:'+mio+' t:(\\w+)\\] ([\\s\\S]*)$');
    for(let i=0;i<30&&!r;i++){await new Promise(x=>setTimeout(x,2000));const f=await api('b79r_buzon',{}).catch(()=>[]);for(const x of f){const m=String(x.texto||'').match(re);if(m){r={tipo:m[1],t:m[2]};break}}}
-   if(!r)r={tipo:'falla',t:'El asistente no está conectado en este momento. Tu mensaje quedó guardado; inténtalo más tarde o avisa a Administración.'}}
+   if(!r){r={tipo:'falla',t:'El asistente está desconectado en este momento. Tu mensaje quedó guardado: no lo repitas, la respuesta te llega aquí mismo apenas se conecte.'};sessionStorage.setItem('b79chat_esp_'+quien,'1')}}
   catch(e){r={tipo:'falla',t:'No hay conexión. Revisa el internet e inténtalo de nuevo.'}}
   msgs.push({de:'ia',tipo:r.tipo,t:r.t,h:hh()});pensando=false;if(dicho)hablar(r.t);if(r.tipo==='construyendo')sessionStorage.setItem('b79chat_esp_'+quien,'1');guardar();if(abierto)lista();else $('.chb').classList.add('nuevo')}
  /* avisos que llegan después (una mejora que se estaba construyendo) */
