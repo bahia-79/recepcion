@@ -1082,27 +1082,40 @@ function facMartha(id){const x=facL().find(y=>y.id===id);if(!x)return;try{window
  x.mar={q:yo.n,f:hoy(),h:hora()};x.log.push({f:hoy(),h:hora(),q:yo.n,e:'la envió a Martha por WhatsApp'});guardar();pintar();aviso('Se abrió WhatsApp con todos los datos para Martha. Toca enviar y adjunta ahí la captura y el RUT',6500)}
 /* ---------- Lector de documentos (11-dic, pedido de Deibys): recepción no escribe; adjunta la captura de LobbyPMS y el documento del NIT y los datos se llenan solos. Lee en este mismo equipo: no depende de ningún otro computador ---------- */
 const LEC=(()=>{let w=null, pdf=null, carg=null;const U=s=>new URL('vendor/lector/'+s,location.href).href;
+ const esPdf=a=>/pdf$/i.test(a.type||'')||/\.pdf$/i.test(a.name||'');
+ async function abrirPdf(a){if(!pdf){pdf=await import(U('pdf.min.mjs'));pdf.GlobalWorkerOptions.workerSrc=U('pdf.worker.min.mjs')}return pdf.getDocument({data:await a.arrayBuffer()}).promise}
+ /* texto real del PDF, agrupado por renglones (misma altura en la hoja) */
+ async function textoPdf(a){const d=await abrirPdf(a), L=[];for(let n=1;n<=Math.min(3,d.numPages);n++){const its=(await (await d.getPage(n)).getTextContent()).items.filter(i=>String(i.str||'').trim()), fl=[];
+   its.forEach(i=>{const y=i.transform[5], h=Math.abs(i.height||i.transform[3]||0);let f=fl.find(q=>Math.abs(q.y-y)<Math.max(2,h*.45));if(!f){f={y,ws:[]};fl.push(f)}f.ws.push({x:i.transform[4],t:String(i.str).trim(),h})});
+   fl.sort((p,q)=>q.y-p.y).forEach(f=>{f.ws.sort((p,q)=>p.x-q.x);L.push({t:f.ws.map(k=>k.t).join(' '),h:Math.max(...f.ws.map(k=>k.h)),w:f.ws.flatMap(k=>k.t.split(/\s+/).map(t=>({t,h:k.h})))})})}
+  return {t:L.map(x=>x.t).join('\n'),l:L}}
  const js=s=>new Promise((r,j)=>{const e=document.createElement('script');e.src=s;e.onload=r;e.onerror=()=>j(new Error('no cargó'));document.head.appendChild(e)});
  async function listo(){if(!carg)carg=(async()=>{if(!window.Tesseract)await js(U('tesseract.min.js'));w=await Tesseract.createWorker('spa',1,{workerPath:U('worker.min.js'),corePath:U(''),langPath:U(''),gzip:true})})();try{await carg}catch(e){carg=null;throw e}}
- async function lienzo(a){const c=document.createElement('canvas'), x=c.getContext('2d');
-  if(/pdf$/i.test(a.type)||/\.pdf$/i.test(a.name)){if(!pdf){pdf=await import(U('pdf.min.mjs'));pdf.GlobalWorkerOptions.workerSrc=U('pdf.worker.min.mjs')}
-   const d=await pdf.getDocument({data:await a.arrayBuffer()}).promise, pg=await d.getPage(1), vp=pg.getViewport({scale:2});c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:x,viewport:vp}).promise;return c}
-  const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('no es una imagen'));i.src=URL.createObjectURL(a)}), m=Math.max(im.width,im.height), k=m>2600?2600/m:m<1400?Math.min(2,1400/m):1;
+ async function lienzo(a,esc2){const c=document.createElement('canvas'), x=c.getContext('2d');
+  if(esPdf(a)){const d=await abrirPdf(a), pg=await d.getPage(1), vp=pg.getViewport({scale:2});c.width=vp.width;c.height=vp.height;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;return c}
+  const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('no es una imagen'));i.src=URL.createObjectURL(a)}), m=Math.max(im.width,im.height), k=esc2?Math.min(esc2,3600/m):(m>2600?2600/m:m<2400?Math.min(3,2400/m):1);
   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);return c}
- return {async leer(a){await listo();const d=(await w.recognize(await lienzo(a))).data;return {t:d.text,l:(d.lines||[]).map(x=>({t:String(x.text||'').trim(),h:x.bbox?x.bbox.y1-x.bbox.y0:0,w:(x.words||[]).map(k=>({t:String(k.text||''),h:k.bbox?k.bbox.y1-k.bbox.y0:0}))}))}}}})();
+ return {async leer(a){if(esPdf(a)){let r=null;try{r=await textoPdf(a)}catch(e){}if(r&&r.t.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g,'').length>40)return r}
+  await listo();const lz=await lienzo(a), d=(await w.recognize(lz)).data;
+  /* las tablas con rayas a veces se saltan renglones (el Total): segunda pasada buscando texto suelto */
+  let tx=d.text;const conTotal=q=>/\btotal\b[^\n]*\d{2}/i.test(q);if(!esPdf(a)&&!conTotal(tx)){try{await w.setParameters({tessedit_pageseg_mode:'3'});for(const k of [2,3]){if(conTotal(tx))break;tx+='\n'+(await w.recognize(await lienzo(a,k))).data.text}}catch(e){}try{await w.setParameters({tessedit_pageseg_mode:'6'})}catch(e){}}
+  return {t:tx,l:(d.lines||[]).map(x=>({t:String(x.text||'').trim(),h:x.bbox?x.bbox.y1-x.bbox.y0:0,w:(x.words||[]).map(k=>({t:String(k.text||''),h:k.bbox?k.bbox.y1-k.bbox.y0:0}))}))}}}})();
 var facLec={docs:[],oc:0};
 const NOESNOMBRE=/housekeeping|dashboard|finanzas|reserva|recepci[oó]n|hotel|bah[ií]a|apartasuite|lobby|calendario|huésped|huesped|habitaci|check|llegada|salida|noche|tarifa|total|pago|saldo|abono|factura|cuenta|estado|confirmad|canal|booking|airbnb|expedia|notas?|observaci|comentario|detalle|informaci[oó]n|adulto|niño|cliente|titular|documento|tel[eé]fono|correo|email|editar|guardar|cerrar|caja|motor|tareas|segmentaci|ocupaci|notificaci|efectivo|transferencia|dat[aá]fono|tarjeta|junior|suite|est[aá]ndar|cocina|balc[oó]n|luxe|m[uú]ltiple|privada|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre/i;
 function esNombre(s){s=String(s||'').trim();const p=s.split(/\s+/);return p.length>=2&&p.length<=6&&s.length>=7&&s.length<=60&&/^[A-Za-zÁÉÍÓÚÑáéíóúñ'. ]+$/.test(s)&&!NOESNOMBRE.test(s)&&p.every(w=>w.length>1)}
 function facLeerTxt(t,lineas){const o={}, L=t.split('\n').map(x=>x.trim()).filter(Boolean), tras=re=>{const i=L.findIndex(x=>re.test(x));return i>=0?(L[i+1]||''):''}, lim=s=>String(s||'').replace(/[|\[\]{}_—=~]+/g,' ').replace(/\s+/g,' ').trim();
- let m=t.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/);if(m)o.correo=m[0].toLowerCase().replace(/\.$/,'');else{m=t.match(/([a-z0-9.+-]{3,})[Q©](?=[a-z0-9-]+\.)([a-z0-9-]+)\.(com|co|net|org|es|edu)(\.co)?/);if(m)o.correo=m[1]+'@'+m[2]+'.'+m[3]+(m[4]||'')}
+ let m=t.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/);if(m)o.correo=m[0].toLowerCase().replace(/\.$/,'');else{m=t.match(/([a-z0-9.+-]{3,})[Q©](?=[a-z0-9-]+\.)([a-z0-9-]+)\.(com|co|net|org|es|edu)(\.co)?/)||t.match(/([A-Za-z0-9._+-]{3,})\s?[(\[{]?\s?[Q©O0@]\s?(gmail|hotmail|outlook|yahoo|icloud|live)\.(com|es|co)(\.co)?/);if(m)o.correo=(m[1]+'@'+m[2]+'.'+m[3]+(m[4]||'')).toLowerCase()}
  if(/Identificaci[oó]n Tributaria|Registro [UÚ]nico Tributario|Raz[oó]n social/i.test(t)){o.tipo='rut';o.rut=true;
   m=t.match(/\(NIT\)[^\n]*\n\s*(\d[\d .]{5,12}\d)\s*[|\-–]?\s*(\d)\b/)||t.match(/NIT\W{0,3}(\d[\d.]{5,12}\d)\s*[-–|]\s*(\d)\b/i);if(m)o.nit=m[1].replace(/\D/g,'')+'-'+m[2];
   let rz=lim(tras(/Raz[oó]n social/i));if(!rz||/^\d{1,2}\s*[.,]/.test(rz)||/Nombre comercial|Primer apellido/i.test(rz))rz=lim(tras(/Primer apellido/i));if(rz&&!/^\d{1,2}\s*[.,]/.test(rz))o.razon=rz;
   const dr=lim(tras(/Direcci[oó]n pri/i));if(dr&&!/^\d{1,2}\s*[.,]\s*Correo/i.test(dr))o.dir=dr;
   const cl=L.find(x=>/^COLOMBIA\b/i.test(x));if(cl){const c=lim(cl.split('|').pop()).replace(/[\d]+/g,'').trim();if(c.length>2)o.ciu=c}}
  else{o.tipo='reserva';
-  const plata=s=>[...String(s).matchAll(/\$?\s?(\d{1,3}(?:[.,]\d{3})+|\d{5,8})(?:[.,]\d{2})?\b/g)].map(x=>+x[1].replace(/\D/g,'')).filter(v=>v>=10000&&v<100000000);
-  const lt=L.filter(x=>/total|pagad|valor|abon/i.test(x)).flatMap(plata), tv=lt.length?lt:plata(t);if(tv.length)o.valor=Math.max(...tv);
+  /* plata: solo cuenta si trae $ o puntos de miles (un número pelado suele ser el número de la reserva); los centavos pegados (334.450,00 leído 33445000) se quitan */
+  const plata=s=>{const r=[...String(s).matchAll(/(\$\s?)?(?<![\d.,])(\d{1,3}(?:[.,]\d{3})+|\d{4,9})(?:[.,](\d{1,2}))?(?![\d])/g)].filter(x=>x[1]||x[3]||/[.,]/.test(x[2])).map(x=>{let v=+x[2].replace(/\D/g,'');if(!/[.,]/.test(x[2])&&!x[3]&&v>=1000000&&v%100===0)v=v/100;return v}).filter(v=>v>=10000&&v<=30000000);return r.filter(v=>!(v%100===0&&r.includes(v/100)))};
+  /* el valor está en el renglón que dice Total; si la lectura partió la tabla, en el renglón siguiente */
+  const de=re=>{const k=L.flatMap((x,i)=>re.test(x)?(plata(x).length?plata(x):plata(L[i+1]||'')):[]);return k.length?Math.max(...k):0};
+  {const v=de(/\btotal\b/i)||de(/valor|pagad|abon|saldo/i);if(v)o.valor=v}  /* si no aparece el renglón del total, se deja en blanco: mejor escribirlo que poner un número equivocado */
   const fe=[...t.matchAll(/\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\s+(?:de\s+)?(?:ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)[a-z]*\.?(?:\s+(?:de\s+)?\d{4})?/gi)].map(x=>x[0]).filter((x,i,a)=>a.indexOf(x)===i);if(fe.length)o.fechas=fe.length>1?fe[0]+' al '+fe[1]:fe[0];
   m=t.match(/Hab(?:itaci[oó]n|\.)?\s*[:#N°º.]*\s*(\d{1,2})\b/i);if(m)o.hab=m[1];
   m=t.match(/(?:Hu[eé]sped(?: principal)?|Titular|Cliente|Nombre(?: completo)?)\s*[:\-]?\s*([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ' ]{4,60})/);if(m){const h=lim(m[1]).replace(/\s+(Documento|Identificaci[oó]n|C[eé]dula|Tel[eé]fono|Celular|Email|Correo|Check|Habitaci[oó]n|Reserva|Noches|Tarifa|Total|Estado|Pa[ií]s|Fecha)\b.*$/i,'').trim();if(h.length>4&&esNombre(h))o.hu=h}
@@ -1124,7 +1137,7 @@ function facRes(o){const l=o.tipo==='rut'?[['NIT',o.nit],['a nombre de',o.razon]
  return (o.tipo==='rut'?'Documento del NIT':'Captura de la reserva')+(si.length?' · leyó '+si.map(x=>x[0]+' '+x[1]).join(', '):' · no encontró datos')+(no.length?' · no encontró: '+no.join(', '):'')}
 async function facAdj(el){const fs=[...el.files];el.value='';if(!fs.length)return;
  for(const a of fs){const it={n:a.name||'Documento',e:'Leyendo… la primera vez tarda un poco más'};facLec.docs.push(it);facLec.oc++;pintar();
-  try{const r=await LEC.leer(a), o=facLeerTxt(r.t,r.l);facPoner(o);it.e=facRes(o);it.ok=1}catch(e){it.e='No lo pude leer. Escribe esos datos abajo';it.mal=1}
+  try{const r=await LEC.leer(a), o=facLeerTxt(r.t,r.l);facPoner(o);it.e=facRes(o);it.ok=1}catch(e){const q=String((e&&e.message)||e||'').slice(0,90);it.e='No lo pude leer'+(/pdf|worker|import|module|resolvers/i.test(q)?' (este equipo no abre PDF: toma una captura o foto y adjunta la imagen)':/imagen|image/i.test(q)?' (el archivo no es una imagen ni un PDF)':'')+'. Escribe esos datos abajo';it.mal=1;try{console.warn('lector',q)}catch(_){}}
   facLec.oc--;if(tab==='fac')pintar()}
  if(!facLec.oc)aviso('Listo. Revisa los datos y toca «Guardar y enviar a Martha»',4500)}
 function facMsg(id,k){const x=facL().find(y=>y.id===id);if(!x)return;const fl=facFalta(x), nom=x.hu.split(' ')[0];
@@ -1209,7 +1222,7 @@ const SY=(()=>{
  return {toca(){m.sucio=true;gm();pronto(500)},ciclo,estado:()=>({...m,base:undefined,ok}),mz}})();
 
 /* ---------- Versión nueva (10-dic): la página se actualiza sola, sin pedir recargar ---------- */
-const VER='20261211132420';
+const VER='20261211132916';
 (function(){let avisado=0;
  const mirar=()=>{if(document.hidden||location.protocol==='file:')return;fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='(\d{14})'/);if(!m||!/^\d{14}$/.test(VER)||m[1]<=VER)return;
    const ocupado=(typeof rq!=='undefined'&&Object.keys(rq).length)||(typeof f!=='undefined'&&Object.keys(f).some(k=>f[k]))||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));
