@@ -369,6 +369,12 @@ body.ya-sabe .rt .step button::before{display:none!important}
 .mini-foto.otro{display:flex;align-items:center;justify-content:center;background:#e8f7ee;color:#1f8a4c}
 #symarca.mal{color:#ff6b61!important;opacity:1!important}
 
+/* no hay producto: apagar la alarma hasta que vuelva a haber */
+#alarma button.nohay{background:rgba(255,255,255,.18);color:#fff;margin-left:6px}
+.nohayb{width:100%;margin-top:10px;font-size:14.5px;padding:11px 12px}
+.nohayc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;background:var(--panel2,#e9e9eb);border-radius:13px;padding:9px 11px;font-size:13.5px;color:var(--gris)}.nohayc span{flex:1;min-width:140px}.nohayc .bt{padding:9px 12px;font-size:14px;flex:0 0 auto}
+.rtnh{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:#fff;color:var(--tinta);box-shadow:inset 0 0 0 1px #d2d2d7}.rtnh.on{background:var(--tinta);color:#fff;box-shadow:none}
+
 .areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
 .area{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);border-radius:22px;padding:18px;text-decoration:none;color:var(--tinta);transition:transform .12s}.area:active{transform:scale(.98)}
 .area .tile{width:46px;height:46px;border-radius:13px;background:var(--tinta);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
@@ -759,7 +765,7 @@ function rtGuardar(){const it=D.prods.map((p,i)=>[p,rtV(i)]).filter(x=>x[1]>0), 
  const ok=()=>aviso('Reporte guardado y copiado. Pégalo en WhatsApp',4000), no=()=>aviso('Reporte guardado',3000);try{navigator.clipboard.writeText(txt).then(ok,no)}catch(e){no()}}
 function rtPaso(k,i,v,et){return `<div class="rtp"><span>${et}</span><div class="step"><button onclick="rtMas('${k}',${i},-1)" aria-label="Menos ${et}">−</button><input type="text" id="rt${k}${i}" inputmode="numeric" autocomplete="off" value="${v}" onfocus="this.select()" onchange="rtSet('${k}',${i},this.value)" aria-label="${et}"><button onclick="rtMas('${k}',${i},1)" aria-label="Más ${et}">+</button></div></div>`}
 function rtCaja(){const hay=Object.keys(rq).length>0;
- return `<h2 style="margin-top:20px">Reporte rápido del turno</h2><p class="ayuda">Si llegó mercancía, toca + en Llegaron. Si vendiste, toca + en Vendidas. «Quedan» se calcula solo: revísalo y guarda. <span class="rtmant">Deja presionado + o − para ir más rápido.</span></p><div class="caja rt">${D.prods.map((p,i)=>{const e=estado(p);return `<div class="rtf"><div class="rtn"><b>${esc(p.n)}</b><span>${$$(p.precio)}</span>${e!=='ok'?`<em class="rtpoco">${e==='agotado'?'Agotado':'Queda poco'}</em>`:''}</div>${rtPaso('l',i,rtL(i),'Llegaron')}${rtPaso('v',i,rtV(i),'Vendidas')}${rtPaso('n',i,rtN(i),'Quedan')}</div>`}).join('')}
+ return `<h2 style="margin-top:20px">Reporte rápido del turno</h2><p class="ayuda">Si llegó mercancía, toca + en Llegaron. Si vendiste, toca + en Vendidas. «Quedan» se calcula solo: revísalo y guarda. <span class="rtmant">Deja presionado + o − para ir más rápido.</span></p><div class="caja rt">${D.prods.map((p,i)=>{const e=estado(p);return `<div class="rtf"><div class="rtn"><b>${esc(p.n)}</b><span>${$$(p.precio)}</span>${e!=='ok'?`<em class="rtpoco">${e==='agotado'?'Agotado':'Queda poco'}</em>`:''}${e!=='ok'&&puedeEd()?(p.noHay?`<button class="rtnh on" onclick="noHay(${i},0)">No hay · alarma apagada</button>`:`<button class="rtnh" onclick="noHay(${i},1)">Marcar «no hay»</button>`):''}</div>${rtPaso('l',i,rtL(i),'Llegaron')}${rtPaso('v',i,rtV(i),'Vendidas')}${rtPaso('n',i,rtN(i),'Quedan')}</div>`}).join('')}
  ${rtTotal()?`<h3 style="margin-top:14px">¿Cómo pagaron?</h3><div class="ops">${FP.map(x=>`<button class="op ${vfp===x?'on':''}" onclick="vfp='${x}';pintar()">${x}${x==='Datáfono'?' (+5 %)':''}</button>`).join('')}</div><div class="tot">${totTxt('Ventas de este reporte: ',rtTotal())}</div>`:''}
  <div class="bts"><button class="bt verde" onclick="rtGuardar()">${I('ok',19)}Guardar y copiar reporte</button>${hay?`<button class="bt gris" onclick="rq={};pintar()">Deshacer cambios</button>`:''}</div></div>
  <div class="bts" style="margin-top:14px"><button class="bt gris" onclick="nevMas=!nevMas;pintar()">${nevMas?'Ocultar más opciones':'Más opciones: venta suelta y lo que hay'}</button></div>`}
@@ -771,6 +777,7 @@ function nevera(){const ET={ok:['Bien','limpieza'],rellenar:['Hay que rellenar',
  <h2>Lo que hay</h2><div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:0">${D.prods.map((p,i)=>{const e=estado(p);return `<div class="col"><div class="top"><b>${esc(p.n)}<small>${$$(p.precio)} · mínimo ${p.min}</small></b><span class="et ${e==='ok'?'':'pri'}" style="margin:0;${e==='ok'?'background:var(--limf);color:var(--limt)':e==='rellenar'?'background:var(--sal);color:#fff':''}">${ET[e][0]}</span></div>
  <div class="dos" style="grid-template-columns:1fr"><div><b>${p.nev}</b><span>Hay</span></div></div>
  ${e==='sinalm'||e==='agotado'?`<div class="dev">${e==='agotado'?'No queda ninguna.':'Queda poco.'} Dennis ya lo ve en su reporte.</div>`:''}
+ ${e!=='ok'&&puedeEd()?(p.noHay?`<div class="nohayc"><span>Marcado «no hay» por ${esc(p.noHayQ||'recepción')} · alarma apagada</span><button class="bt sec" onclick="noHay(${i},0)">Volver a avisar</button></div>`:`<button class="bt sec nohayb" onclick="noHay(${i},1)">No hay ${esc(p.n)} · apagar alarma</button>`):''}
  </div>`}).join('')}</div>
  `:''}
  <h2>Movimientos de hoy</h2><div class="caja" style="font-size:14.5px;line-height:1.9">${D.nevLog.filter(x=>x.f===hoy()).slice(-30).reverse().map(x=>`<div><b>${esc(x.h)}</b> · ${esc(x.q)} · ${x.tipo==='venta'?'vendió ('+esc((x.nota||'').toLowerCase())+')':x.tipo==='rellenar'?'pasó a la nevera':'anotó que llegaron'} ${x.tipo==='llegó'&&x.nota?esc(x.nota)+' ('+x.c+')':x.c} ${esc(x.p)}</div>`).join('')||'<span style="color:var(--gris)">Sin movimientos hoy.</span>'}</div>`}
@@ -878,7 +885,7 @@ pintar();
 /* ---------- Alarma de pendientes (10-dic): titila y suena hasta que recepción pase a la nevera lo que falta ---------- */
 const TIT0=document.title;let alT=0, alN=0, alCtx=null;
 /* 10-dic noche: sin almacén la alarma avisa lo que QUEDA POCO; se apaga al tocar «Ya avisé» (queda anotado) o cuando llega mercancía. Sonido por <audio> para que suene en celular (el oscilador no suena en iPhone en silencio ni sin un toque previo). */
-const pendRecep=()=>yo&&yo.r==='recep'?faltan().filter(p=>(D.alAv||{})[p.n]!==hoy()):[];
+const pendRecep=()=>yo&&yo.r==='recep'?faltan().filter(p=>!p.noHay&&(D.alAv||{})[p.n]!==hoy()):[];
 function wavAl(){const sr=22050,n=Math.floor(sr*.9),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  for(let i=0;i<n;i++){const t=i/sr,k=Math.floor(t/.2),e=t-k*.2,fr=k%2?660:880,env=k>3||e>.17?0:Math.min(1,e/.02)*Math.min(1,(.17-e)/.05);v.setInt16(44+i*2,Math.sign(Math.sin(2*Math.PI*fr*t))*env*14000,true)}
@@ -892,13 +899,15 @@ function sonarAl(){try{if(navigator.vibrate)navigator.vibrate([250,120,250,120,2
  try{alAud=alAud||new Audio(wavAl());alAud.muted=false;alAud.currentTime=0;const p=alAud.play();if(p&&p.then)p.then(()=>{alOk=true;alBloq=false},()=>{alBloq=true;sonarOsc()})}catch(e){sonarOsc()}}
 function irNevera(){if(typeof abrirArea==='function')abrirArea('nevera');else{tab='nevera';f={};pintar()}scrollTo(0,0)}
 function yaAvise(){D.alAv=D.alAv||{};const l=pendRecep();l.forEach(p=>{D.alAv[p.n]=hoy()});D.novs=D.novs||[];D.novs.push({id:Date.now(),f:hoy(),h:hora(),q:yo.n,tipo:(typeof TNOV!=='undefined'&&TNOV[0])||'Novedad',t:'Nevera: queda poco '+l.map(p=>p.n+' (quedan '+p.nev+')').join(', ')+'. Hay que comprar.',visto:''});guardar();pintar();alarma();aviso('Anotado. Administración ya lo ve para hacer el pedido',3500)}
-function alarma(){if(D.alAv)Object.keys(D.alAv).forEach(k=>{const p=D.prods.find(x=>x.n===k);if(!p||estado(p)==='ok')delete D.alAv[k]});
+function noHay(i,v){const p=D.prods[i];if(!p)return;if(v){p.noHay=hoy();p.noHayQ=yo?yo.n:''}else{delete p.noHay;delete p.noHayQ}guardar();pintar();alarma();aviso(v?'Anotado: no hay '+p.n+'. La alarma queda apagada hasta que vuelva a haber':'Listo: la alarma de '+p.n+' vuelve a avisar',3800)}
+function noHayTodo(){const l=pendRecep();if(!l.length)return;l.forEach(p=>{p.noHay=hoy();p.noHayQ=yo?yo.n:''});D.novs=D.novs||[];D.novs.push({id:Date.now(),f:hoy(),h:hora(),q:yo.n,tipo:(typeof TNOV!=='undefined'&&TNOV[0])||'Novedad',t:'Nevera: NO HAY '+l.map(p=>p.n).join(', ')+'. Alarma apagada hasta que llegue.',visto:''});guardar();pintar();alarma();aviso('Anotado: no hay '+l.map(p=>p.n).join(', ')+'. La alarma queda apagada',3800)}
+function alarma(){D.prods.forEach(p=>{if(p.noHay&&estado(p)==='ok'){delete p.noHay;delete p.noHayQ}});if(D.alAv)Object.keys(D.alAv).forEach(k=>{const p=D.prods.find(x=>x.n===k);if(!p||estado(p)==='ok')delete D.alAv[k]});
  const l=pendRecep();let b=document.getElementById('alarma');
  const mapa=()=>{try{if(typeof hud==='function'&&!document.body.classList.contains('j-area'))hud()}catch(e){}};
  if(!l.length){if(b){b.remove();document.body.classList.remove('con-alarma');document.title=TIT0;alT=0;alN=0;mapa()}return}
  if(!b){b=document.createElement('div');b.id='alarma';b.setAttribute('role','alert');document.body.appendChild(b);document.body.classList.add('con-alarma');mapa()}
  const pri='Queda poco: '+l.map(p=>p.n+' (quedan '+p.nev+')').join(', ')+'.', txt=pri+(alBloq?'1':'0');
- if(b.dataset.t!==txt){b.dataset.t=txt;b.innerHTML=`<i></i><div><b>Pendiente por hacer</b><span>${esc(pri)}<em> Avísale a Administración para comprar.</em>${alBloq?'<u>Toca la pantalla para activar el sonido</u>':''}</span></div><button onclick="yaAvise()">Ya avisé</button>`}
+ if(b.dataset.t!==txt){b.dataset.t=txt;b.innerHTML=`<i></i><div><b>Pendiente por hacer</b><span>${esc(pri)}<em> Avísale a Administración para comprar.</em>${alBloq?'<u>Toca la pantalla para activar el sonido</u>':''}</span></div><button onclick="yaAvise()">Ya avisé</button><button class="nohay" onclick="noHayTodo()">No hay, apagar</button>`}
  document.title=Math.floor(Date.now()/1000)%2?'● Falta algo · Recepción':TIT0;
  if(Date.now()-alT>30000){alT=Date.now();sonarAl();if(alN++%4===0&&typeof decir==='function')decir('Queda poco '+l.map(p=>p.n).join(' y ')+'. Avisa a administración.')}}
 setInterval(alarma,1000);
@@ -1200,7 +1209,7 @@ const SY=(()=>{
  return {toca(){m.sucio=true;gm();pronto(500)},ciclo,estado:()=>({...m,base:undefined,ok}),mz}})();
 
 /* ---------- Versión nueva (10-dic): la página se actualiza sola, sin pedir recargar ---------- */
-const VER='20261211102001';
+const VER='20261211132420';
 (function(){let avisado=0;
  const mirar=()=>{if(document.hidden||location.protocol==='file:')return;fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='(\d{14})'/);if(!m||!/^\d{14}$/.test(VER)||m[1]<=VER)return;
    const ocupado=(typeof rq!=='undefined'&&Object.keys(rq).length)||(typeof f!=='undefined'&&Object.keys(f).some(k=>f[k]))||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));
