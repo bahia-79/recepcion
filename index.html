@@ -1050,11 +1050,11 @@ function waCopia(){const e=document.getElementById('war'), t=(e?e.value:(wa.res&
 function waLimpia(){f.wam='';f.wad='';wa.res=null;pintar();const e=document.getElementById('wam');if(e)e.focus()}
 async function waCrear(otra){const t=(f.wam||'').trim();if(wa.pen)return;if(!t)return aviso('Pega primero el mensaje del huésped');
  if(typeof CHAT==='undefined'||!CHAT.rpc)return aviso('El asistente no está disponible en este equipo',3000);
- wa.pen=true;wa.res=null;wa.seg=0;wa.n++;const n=wa.n, s=wa.sid;clearInterval(waT);waT=setInterval(()=>{wa.seg++;const e=document.getElementById('waseg');if(e)e.textContent=wa.seg+' s'},1000);pintar();let r=null;
+ wa.pen=true;wa.res=null;wa.seg=0;wa.n++;const n=wa.n, s=wa.sid;clearInterval(waT);waT=setInterval(()=>{wa.seg++;const e=document.getElementById('waseg');if(e)e.textContent=wa.seg+' s'+(wa.seg>25?' · está tardando más de lo normal; espera, ya casi':'')},1000);pintar();let r=null;
  try{await CHAT.rpc('b79r_buzon_add',{p_hora:hora(),p_quien:yo.n+' · chat',p_texto:`[CHAT-W s:${s} n:${n} t:${Date.now()}] ${t.slice(0,1200)} ⟦${JSON.stringify({d:(f.wad||'').trim().slice(0,300),v:otra?1:0})}⟧`});
   const re=new RegExp('^\\[CHAT-WR s:'+s+' n:'+n+' t:(\\w+)\\] ([\\s\\S]*)$');
-  for(let i=0;i<26&&!r;i++){await new Promise(x=>setTimeout(x,i<10?1500:2500));const fl=await CHAT.leer('b79r_buzon').catch(()=>[]);for(const x of fl||[]){const m=String(x.texto||'').match(re);if(m){const p=m[2].split('\n⟦OJO⟧\n');r={tipo:m[1],r:(p[0]||'').trim(),ojo:(p[1]||'').trim()};break}}}
-  if(!r)r={tipo:'falla',r:'',ojo:'El asistente está desconectado en este momento. Usa una respuesta rápida de abajo y vuelve a intentarlo en unos minutos.'}}
+  for(let i=0;i<58&&!r;i++){await new Promise(x=>setTimeout(x,i<10?1500:i<28?2500:5000));const fl=await CHAT.leer('b79r_buzon').catch(()=>[]);for(const x of fl||[]){const m=String(x.texto||'').match(re);if(m){const p=m[2].split('\n⟦OJO⟧\n');r={tipo:m[1],r:(p[0]||'').trim(),ojo:(p[1]||'').trim()};break}}}
+  if(!r)r={tipo:'falla',r:'',ojo:'El asistente no respondió en 3 minutos: puede estar apagado el computador de la oficina. Usa una respuesta rápida de abajo y vuelve a intentarlo en unos minutos.'}}
  catch(e){r={tipo:'falla',r:'',ojo:'No hay conexión. Revisa el internet e inténtalo de nuevo, o usa una respuesta rápida de abajo.'}}
  clearInterval(waT);if(n!==wa.n)return;wa.pen=false;wa.res=r;
  if(r.r){try{const h=waHist();h.unshift({f:hoy(),h:hora(),m:t.slice(0,160),r:r.r});localStorage.setItem('b79wa_h',JSON.stringify(h.slice(0,8)))}catch(e){}}
@@ -1244,7 +1244,7 @@ const SY=(()=>{
  return {toca(){m.sucio=true;gm();pronto(500)},ciclo,estado:()=>({...m,base:undefined,ok}),mz}})();
 
 /* ---------- Versión nueva (10-dic): la página se actualiza sola, sin pedir recargar ---------- */
-const VER='20261211140036';
+const VER='20261211141851';
 (function(){let avisado=0;
  const mirar=()=>{if(document.hidden||location.protocol==='file:')return;fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='(\d{14})'/);if(!m||!/^\d{14}$/.test(VER)||m[1]<=VER)return;
    const ocupado=(typeof rq!=='undefined'&&Object.keys(rq).length)||(typeof f!=='undefined'&&Object.keys(f).some(k=>f[k]))||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));
