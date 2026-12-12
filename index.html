@@ -1244,7 +1244,7 @@ const SY=(()=>{
  return {toca(){m.sucio=true;gm();pronto(500)},ciclo,estado:()=>({...m,base:undefined,ok}),mz}})();
 
 /* ---------- Versión nueva (10-dic): la página se actualiza sola, sin pedir recargar ---------- */
-const VER='20261211141851';
+const VER='20261211220303';
 (function(){let avisado=0;
  const mirar=()=>{if(document.hidden||location.protocol==='file:')return;fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='(\d{14})'/);if(!m||!/^\d{14}$/.test(VER)||m[1]<=VER)return;
    const ocupado=(typeof rq!=='undefined'&&Object.keys(rq).length)||(typeof f!=='undefined'&&Object.keys(f).some(k=>f[k]))||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));
@@ -1438,4 +1438,4 @@ cambiar=function(){fase('offline')};
   x.globalCompositeOperation='source-over'};
  requestAnimationFrame(dib)})();
 fase('offline');
-</script></body></html>
+</script><script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})</script></body></html>
