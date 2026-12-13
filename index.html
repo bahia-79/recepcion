@@ -379,6 +379,18 @@ body.ya-sabe .rt .step button::before{display:none!important}
 #alarma.varios{flex-wrap:wrap}
 .czf{display:flex;gap:9px;align-items:flex-start;margin-top:10px;padding:11px 13px;border-radius:14px;background:#ffe9e7;color:#B3261E;font-size:14.5px;font-weight:600;line-height:1.35}.czf svg{flex:none;margin-top:2px}
 
+/* 13-dic: marco de áreas externas dentro del JARVIS */
+#jmarco{position:fixed;inset:0;z-index:9400;display:flex;flex-direction:column;background:#030909}
+#jmarco iframe{flex:1;width:100%;border:0;background:#030909}
+.jm-top{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(6,14,14,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.1);color:#eafffb;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif}
+.jm-volver{display:inline-flex;align-items:center;gap:7px;padding:9px 14px 9px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#eafffb;font:600 14.5px inherit;font-family:inherit;cursor:pointer}
+.jm-volver svg{transform:rotate(180deg)}
+.jm-i{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--c);color:#fff;font-style:normal;box-shadow:0 6px 18px -6px var(--c)}
+.jm-t{flex:1;min-width:0}.jm-t b{display:block;font-size:15.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jm-t span{display:block;font-size:11.5px;letter-spacing:.06em;color:#8fb0aa}
+.jm-fuera{flex:none;font-size:13px;color:#8fb0aa;text-decoration:underline}
+body.con-marco #alarma{z-index:9600}
+@media(max-width:600px){.jm-fuera{display:none}}
+
 .areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
 .area{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);border-radius:22px;padding:18px;text-decoration:none;color:var(--tinta);transition:transform .12s}.area:active{transform:scale(.98)}
 .area .tile{width:46px;height:46px;border-radius:13px;background:var(--tinta);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
@@ -1255,7 +1267,7 @@ const SY=(()=>{
  return {toca(){m.sucio=true;gm();pronto(500)},ciclo,estado:()=>({...m,base:undefined,ok}),mz}})();
 
 /* ---------- Versión nueva (10-dic): la página se actualiza sola, sin pedir recargar ---------- */
-const VER='20261213015125';
+const VER='20261213015922';
 (function(){let avisado=0;
  const mirar=()=>{if(document.hidden||location.protocol==='file:')return;fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='(\d{14})'/);if(!m||!/^\d{14}$/.test(VER)||m[1]<=VER)return;
    const ocupado=(typeof rq!=='undefined'&&Object.keys(rq).length)||(typeof f!=='undefined'&&Object.keys(f).some(k=>f[k]))||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));
@@ -1338,7 +1350,7 @@ const CHAT=(()=>{const URLc=window.CHAT_SB||'https://ljuitaosizozpqwqwbhp.supaba
  setInterval(()=>{const B=document.body, ver=!!yo&&(!B.classList.contains('jv')||B.classList.contains('j-area'));if(ver)persona();w.hidden=!ver;if(!ver&&abierto)abrir(false)},400);w.hidden=true;
  return {abrir,enviar,leer:fn=>api(fn,{}),rpc:api}})();
 /* ===== J.A.R.V.I.S. Recepción · puerta, escaneo, arranque y mapa (misma secuencia que JARVIS) ===== */
-const AR=[{k:'hk',e:'jhk',n:'Housekeeping',c:'#40c8e0',url:'https://bahia-79.github.io/rutina/#recepcion'},{k:'wa',e:'jwa',n:'WhatsApp · Respuestas',c:'#25d366'},{k:'fac',e:'jfac',n:'Facturas',c:'#ac8e68'},{k:'nevera',e:'jnev',n:'Nevera · Market',c:'#0a84ff'},{k:'vou',e:'jvou',n:'Vouchers y pagos',c:'#ff9f0a'},{k:'menor',e:'jmen',n:'Caja menor',c:'#30d158'},{k:'fuerte',e:'jfue',n:'Caja fuerte',c:'#bf5af2'},{k:'asis',e:'jasi',n:'Asistencia',c:'#00c7be'},{k:'ins',e:'jins',n:'Insumos y compras',c:'#5e5ce6'},{k:'rep',e:'jrep',n:'Reportes',c:'#ff375f'},{k:'pis',e:'pis',n:'Piscina y jacuzzi',c:'#64d2ff',url:'https://bahia-79.github.io/rutina/#recepcion-piscina'},{k:'qr',e:'jqr',n:'Registro QR · Manillas',c:'#ff6482',url:'https://b79-proxy.onrender.com/?action=html&page=registro'},{k:'eq',e:'jeq',n:'Reporte del equipo',c:'#ffd60a',url:'https://bahia-79.github.io/rutina/#recepcion-ranking'}];
+const AR=[{k:'hk',e:'jhk',n:'Housekeeping',c:'#40c8e0',url:'https://bahia-79.github.io/rutina/#recepcion'},{k:'wa',e:'jwa',n:'WhatsApp · Respuestas',c:'#25d366'},{k:'fac',e:'jfac',n:'Facturas',c:'#ac8e68'},{k:'nevera',e:'jnev',n:'Nevera · Market',c:'#0a84ff'},{k:'vou',e:'jvou',n:'Vouchers y pagos',c:'#ff9f0a'},{k:'menor',e:'jmen',n:'Caja menor',c:'#30d158'},{k:'fuerte',e:'jfue',n:'Caja fuerte',c:'#bf5af2'},{k:'asis',e:'jasi',n:'Asistencia',c:'#00c7be'},{k:'ins',e:'jins',n:'Insumos y compras',c:'#5e5ce6'},{k:'rep',e:'jrep',n:'Reportes',c:'#ff375f'},{k:'pis',e:'pis',n:'Piscina y jacuzzi',c:'#64d2ff',url:'https://bahia-79.github.io/rutina/#recepcion-piscina'},{k:'qr',e:'jqr',n:'Registro QR · Manillas',c:'#ff6482',url:'https://b79-proxy.onrender.com/?action=html&page=registro',marco:1},{k:'eq',e:'jeq',n:'Reporte del equipo',c:'#ffd60a',url:'https://bahia-79.github.io/rutina/#recepcion-ranking'}];
 const J={fase:'offline',cam:null,lm:null,raf:0,audio:null};
 const jv=document.getElementById('jv'), B=document.body;
 function bip(f,d,l,w){try{J.audio=J.audio||new (window.AudioContext||window.webkitAudioContext)();if(J.audio.state==='suspended')J.audio.resume();const o=J.audio.createOscillator(),g=J.audio.createGain();o.type=w||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,J.audio.currentTime+d);g.gain.exponentialRampToValueAtTime(.12,J.audio.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,J.audio.currentTime+d+l);o.connect(g);g.connect(J.audio.destination);o.start(J.audio.currentTime+d);o.stop(J.audio.currentTime+d+l+.02)}catch(e){}}
@@ -1401,7 +1413,10 @@ function hud(){if(J.fase!=='mapa')return;const w=innerWidth,h=innerHeight,al=AR.
  <div class="jh-state">Toca un área para abrirla</div>`;
  if(w<700){const m=movilMapa(h);jv.style.setProperty('--jlh',m.alto+'px');jv.classList.toggle('jv-comp',m.alto<116)}else{jv.style.removeProperty('--jlh');jv.classList.remove('jv-comp')}}
 addEventListener('resize',()=>{if(J.fase==='mapa'&&!B.classList.contains('j-area'))hud()});
-function abrirArea(k){const a=AR.find(x=>x.k===k);bip(880,0,.08);if(a.url){window.open(a.url,'_blank','noopener');return}tab=k;f={};B.classList.add('j-area');pintar();scrollTo(0,0);if(k==='rep')decir(resumenVoz())}
+/* 13-dic: áreas que viven en otro servidor (Registro QR · Manillas) se abren DENTRO del JARVIS, en un marco fuera de #app para que pintar() no lo recargue */
+function jMarco(a){jMarcoCerrar();const d=document.createElement('div');d.id='jmarco';d.style.setProperty('--c',a.c);d.innerHTML=`<div class="jm-top"><button class="jm-volver" onclick="jMarcoCerrar()">${I('flecha',16)}<span>Mapa</span></button><em class="jm-i">${I(a.e,18)}</em><div class="jm-t"><b>${a.n}</b><span>J.A.R.V.I.S. · Recepción · Bahía 79</span></div><a class="jm-fuera" href="${a.url}" target="_blank" rel="noopener">Abrir aparte</a></div><iframe src="${a.url}" title="${a.n}" allow="clipboard-write; camera; microphone" referrerpolicy="no-referrer"></iframe>`;document.body.appendChild(d);document.body.classList.add('con-marco')}
+function jMarcoCerrar(){const d=document.getElementById('jmarco');if(d){d.remove();document.body.classList.remove('con-marco')}}
+function abrirArea(k){const a=AR.find(x=>x.k===k);bip(880,0,.08);if(a.url&&a.marco){jMarco(a);return}if(a.url){window.open(a.url,'_blank','noopener');return}tab=k;f={};B.classList.add('j-area');pintar();scrollTo(0,0);if(k==='rep')decir(resumenVoz())}
 /* la voz reporta: avisos importantes y el resumen al abrir Reportes */
 const aviso0=aviso;aviso=function(t,ms){aviso0(t,ms);if((ms||0)>=3000)decir(String(t).replace(/\$\s?([\d.]+)/g,'$1 pesos'))};
 function resumenVoz(){const h=hoy(), v=D.ventas.filter(x=>x.f===h), p=D.vou.filter(x=>x.f===h), fl=faltan(), sf=p.filter(x=>!x.foto).length;
