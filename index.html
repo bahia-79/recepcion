@@ -394,6 +394,24 @@ body.con-marco #alarma{z-index:9600}
 .jm-tabs{display:flex;gap:6px;flex:none}.jm-tabs button{padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#cfe9e4;font:600 13.5px -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .jm-tabs button.on{background:#5EEAD4;border-color:#5EEAD4;color:#03201B}
 @media(max-width:760px){.jm-t span{display:none}.jm-tabs button{padding:7px 10px;font-size:12.5px}}
+#huw{position:fixed;right:18px;bottom:18px;z-index:8990;font-family:Inter,-apple-system,system-ui,sans-serif}#huw[hidden]{display:none!important}
+.hubt{display:flex;align-items:center;gap:10px;padding:8px 18px 8px 8px;border-radius:99px;background:#fff;color:#1d1d1f;font-weight:700;font-size:15px;box-shadow:0 8px 28px rgba(0,60,140,.24),inset 0 0 0 1px rgba(0,0,0,.07);transition:transform .15s;cursor:pointer}.hubt:active{transform:scale(.95)}
+.hubt i,.huc>i{flex:none;width:44px;height:44px;border-radius:50%;background:linear-gradient(160deg,#3b9bff,#0063d1);color:#fff;display:flex;align-items:center;justify-content:center}.huc>i{width:40px;height:40px;border-radius:12px}
+.hupn{width:min(380px,calc(100vw - 24px));max-height:min(600px,calc(100dvh - 60px));background:#fff;color:#1d1d1f;border-radius:24px;box-shadow:0 24px 70px rgba(0,40,100,.32),0 0 0 1px rgba(0,0,0,.07);display:flex;flex-direction:column;overflow:hidden;animation:huin .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes huin{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.huc{display:flex;flex:none;align-items:center;gap:12px;padding:14px 14px 12px;border-bottom:1px solid #eef0f3;cursor:move;user-select:none;-webkit-user-select:none}.huc div{flex:1;min-width:0}.huc b{display:block;font-size:16px;letter-spacing:-.01em}.huc span{font-size:12.5px;color:#86868b}
+.hux{flex:none;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:#f3f4f6;font-size:22px;line-height:1;color:#424245;cursor:pointer}
+.hub{padding:14px;overflow-y:auto}.hub input{width:100%;font-size:26px;font-weight:700;text-align:center;letter-spacing:.02em;padding:13px 12px;border-radius:16px;background:#f5f5f7;border:0;box-shadow:inset 0 0 0 1.5px #e3e3e8;color:#1d1d1f}.hub input:focus{outline:0;box-shadow:inset 0 0 0 2.5px #0071e3;background:#fff}.hub input::placeholder{font-size:17px;font-weight:500;letter-spacing:0;color:#a1a1a6}
+.hures{margin-top:12px}.huv{font-size:14.5px;line-height:1.45;color:#6e6e73;text-align:center;padding:10px 6px}.huv b{color:#1d1d1f;font-size:16px}
+.huch{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px}.huch button{min-width:46px;padding:9px 10px;border-radius:12px;background:#f5f5f7;font-weight:700;font-size:15px;color:#1d1d1f;cursor:pointer}.huch button:active{background:#dbeafe}
+.huh{font-size:13px;font-weight:700;color:#86868b;text-transform:uppercase;letter-spacing:.05em;margin:0 2px 6px}
+.hut{background:#f5f5f7;border-radius:18px;padding:13px 14px;margin-bottom:8px;animation:huin .25s cubic-bezier(.2,.8,.2,1)}
+.hute{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.huet{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px}.huet.c{background:#d9f5df;color:#14602a}.huet.l{background:#dbeafe;color:#0b57b8}.huet.s{background:#ffe1dc;color:#9a2318}.hup{font-size:13px;color:#6e6e73;font-weight:600}
+.hun div{display:flex;align-items:center;gap:8px;padding:5px 0;color:#86868b}.hun b{color:#1d1d1f;font-size:17px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.hur{font-size:13px;color:#6e6e73;margin-top:4px}
+.huf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}.huf div{background:#fff;border-radius:12px;padding:8px 9px}.huf small{display:block;font-size:11.5px;color:#86868b}.huf b{font-size:14px}
+.huq{margin-top:8px;font-size:14px;font-weight:600;color:#0b57b8}.hupie{font-size:12px;color:#a1a1a6;text-align:center;margin-top:10px}
+@media(max-width:560px){#huw{right:12px;bottom:12px}}
 
 .areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
 .area{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);border-radius:22px;padding:18px;text-decoration:none;color:var(--tinta);transition:transform .12s}.area:active{transform:scale(.98)}
@@ -1280,7 +1298,7 @@ const SY=(()=>{
  return {toca(){m.sucio=true;gm();pronto(500)},ciclo,estado:()=>({...m,base:undefined,ok}),mz}})();
 
 /* ---------- Versión nueva (10-dic): la página se actualiza sola, sin pedir recargar ---------- */
-const VER='20261216122200';
+const VER='20261217092209';
 (function(){let avisado=0;
  const mirar=()=>{if(document.hidden||location.protocol==='file:')return;fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='(\d{14})'/);if(!m||!/^\d{14}$/.test(VER)||m[1]<=VER)return;
    const ocupado=(typeof rq!=='undefined'&&Object.keys(rq).length)||(typeof f!=='undefined'&&Object.keys(f).some(k=>f[k]))||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));
@@ -1362,6 +1380,48 @@ const CHAT=(()=>{const URLc=window.CHAT_SB||'https://ljuitaosizozpqwqwbhp.supaba
  $('form').onsubmit=e=>{e.preventDefault();if(oyendo){try{rec.stop()}catch(x){}}enviar()};ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();enviar()}};
  setInterval(()=>{const B=document.body, ver=!!yo&&(!B.classList.contains('jv')||B.classList.contains('j-area'));if(ver)persona();w.hidden=!ver;if(!ver&&abierto)abrir(false)},400);w.hidden=true;
  return {abrir,enviar,leer:fn=>api(fn,{}),rpc:api}})();
+
+/* ---------- Botón «Huéspedes» (17-dic, pedido de Deibys): se escribe la habitación y salen los nombres y cuántas noches se quedan.
+   Solo LEE lo que el computador de la oficina trae de LobbyPMS y deja en la Rutina (lobby.det). Se puede mover y recuerda dónde quedó. ---------- */
+const HUES=(()=>{const w=document.createElement('div');w.id='huw';w.hidden=true;document.body.appendChild(w);
+ let abierto=false, hab='', L=null, ult=0, cargando=false, movido=false;
+ const e2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const dia=f=>f?new Date(f+'T12:00:00').toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,''):'sin fecha';
+ const dif=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5), pl=(n,s,p)=>n+' '+(n===1?s:p);
+ const US=t=>`<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;   /* ícono lucide «users» */
+ const ET={c:['En casa','c'],l:['Llega hoy','l'],s:['Sale hoy','s']};
+ async function traer(f){if(cargando||(!f&&Date.now()-ult<60000))return;cargando=true;try{const e=await CHAT.leer('b79r_estado'), R=e&&e.recep&&typeof e.recep==='object'?e.recep:{}, l=R.lobby||null;L=l&&l.f===e.fecha?l:null;ult=Date.now()}catch(x){}cargando=false;if(abierto)res()}
+ function tarjeta(x){const n=x.i&&x.o?dif(x.i,x.o):null, q=x.o?dif(hoy(),x.o):null, et=ET[x.e]||ET.c;
+  return `<div class="hut"><div class="hute"><span class="huet ${et[1]}">${et[0]}</span><span class="hup">${pl(x.p||x.n.length,'persona','personas')}</span></div>
+  <div class="hun">${x.n.map(s=>`<div>${I('user',17)}<b>${e2(s)}</b></div>`).join('')}</div>
+  ${x.t&&!x.n.includes(x.t)?`<div class="hur">Reserva a nombre de ${e2(x.t)}</div>`:''}
+  <div class="huf"><div><small>Entró</small><b>${dia(x.i)}</b></div><div><small>Sale</small><b>${dia(x.o)}</b></div><div><small>Se queda</small><b>${n===null?'–':pl(n,'noche','noches')}</b></div></div>
+  ${q===null?'':`<div class="huq">${q>0?'Le '+(q===1?'queda 1 noche':'quedan '+q+' noches')+'.':q===0?'Sale hoy.':'Debía salir '+dia(x.o)+'.'}</div>`}</div>`}
+ function res(){const r=w.querySelector('.hures');if(!r)return;const det=L&&L.det, n=parseInt(hab,10);
+  if(!L||!det){r.innerHTML=`<div class="huv">${cargando?'Buscando…':'Todavía no han llegado los nombres de hoy. Se actualizan a las 7 a. m. y cada 2 horas, con el computador de la oficina prendido.'}</div>`;return}
+  const pie=`<div class="hupie">Datos de LobbyPMS · actualizado ${e2(L.detH||'')}</div>`;
+  if(!hab.trim()||isNaN(n)){const ks=Object.keys(det).sort((a,b)=>a-b);r.innerHTML=`<div class="huv">Escribe el número de la habitación.${ks.length?' O toca una:':''}</div><div class="huch">${ks.map(k=>`<button onclick="HUES.ir('${k}')">${e2(k)}</button>`).join('')}</div>${pie}`;return}
+  const l=det[String(n)]||[];
+  r.innerHTML=(l.length?`<div class="huh">Habitación ${n}</div>`+l.map(tarjeta).join(''):`<div class="huv"><b>La ${n} no tiene huéspedes hoy</b><br>Según LobbyPMS no hay nadie en casa, llegando ni saliendo de esa habitación.</div>`)+pie}
+ function pintar(){w.innerHTML=abierto?`<div class="hupn"><div class="huc"><i>${US(20)}</i><div><b>Huéspedes</b><span>Quién está en cada habitación</span></div><button class="hux" onclick="HUES.cerrar()" aria-label="Cerrar">×</button></div>
+  <div class="hub"><input type="text" id="huhab" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="N.º de habitación" value="${e2(hab)}" oninput="HUES.pon(this.value)"><div class="hures"></div></div></div>`
+  :`<button class="hubt" aria-label="Huéspedes"><i>${US(22)}</i>Huéspedes</button>`;
+  if(abierto){arrastre(w.querySelector('.huc'));res();const i=w.querySelector('#huhab');if(i&&!movido)setTimeout(()=>{try{i.focus({preventScroll:true})}catch(e){}},60)}
+  else{const b=w.querySelector('.hubt');arrastre(b);b.addEventListener('click',()=>{if(!movido)abrir()})}
+  reubicar()}
+ function abrir(){abierto=true;hab='';pintar();traer(true)}
+ function cerrar(){abierto=false;pintar()}
+ /* mover: igual que el asistente */
+ function poner(x,y){const r=w.getBoundingClientRect();x=Math.max(6,Math.min(innerWidth-r.width-6,x));y=Math.max(6,Math.min(innerHeight-r.height-6,y));w.style.left=x+'px';w.style.top=y+'px';w.style.right='auto';w.style.bottom='auto';return [x,y]}
+ function arrastre(el){el.style.touchAction='none';el.addEventListener('pointerdown',e=>{if(e.target.closest('.hux'))return;const r=w.getBoundingClientRect(), dx=e.clientX-r.left, dy=e.clientY-r.top, x0=e.clientX, y0=e.clientY;movido=false;let p=null;
+   const mv=ev=>{if(!movido&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<6)return;movido=true;p=poner(ev.clientX-dx,ev.clientY-dy);ev.preventDefault()};
+   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(p)try{localStorage.setItem('b79hues_pos',JSON.stringify(p))}catch(e){}};
+   addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)})}
+ const reubicar=()=>{if(w.style.top)requestAnimationFrame(()=>poner(parseFloat(w.style.left),parseFloat(w.style.top)))};addEventListener('resize',reubicar);
+ try{const pos=JSON.parse(localStorage.getItem('b79hues_pos')||'null');if(pos){w.style.left=pos[0]+'px';w.style.top=pos[1]+'px';w.style.right='auto';w.style.bottom='auto'}}catch(e){}
+ pintar();
+ setInterval(()=>{const B=document.body, ver=typeof yo!=='undefined'&&!!yo&&(!B.classList.contains('jv')||B.classList.contains('j-area'));if(w.hidden===ver){w.hidden=!ver;if(!ver&&abierto)cerrar()}if(ver&&abierto)traer()},400);   /* misma regla que el asistente: se ve dentro de las áreas, no en la puerta ni en el mapa */
+ return {abrir,cerrar,pon:v=>{hab=String(v).replace(/\D/g,'').slice(0,3);res()},ir:k=>{hab=String(k);const i=w.querySelector('#huhab');if(i)i.value=hab;res()},poner:l=>{L=l;ult=Date.now();if(abierto)res()}}})();
 /* ===== J.A.R.V.I.S. Recepción · puerta, escaneo, arranque y mapa (misma secuencia que JARVIS) ===== */
 const AR=[{k:'hk',e:'jhk',n:'Housekeeping',c:'#40c8e0',url:'https://bahia-79.github.io/rutina/#recepcion'},{k:'wa',e:'jwa',n:'WhatsApp · Respuestas',c:'#25d366'},{k:'fac',e:'jfac',n:'Facturas',c:'#ac8e68'},{k:'nevera',e:'jnev',n:'Nevera · Market',c:'#0a84ff'},{k:'vou',e:'jvou',n:'Vouchers y pagos',c:'#ff9f0a'},{k:'menor',e:'jmen',n:'Caja menor',c:'#30d158'},{k:'fuerte',e:'jfue',n:'Caja fuerte',c:'#bf5af2'},{k:'asis',e:'jasi',n:'Asistencia',c:'#00c7be'},{k:'ins',e:'jins',n:'Insumos y compras',c:'#5e5ce6'},{k:'rep',e:'jrep',n:'Reportes',c:'#ff375f'},{k:'pis',e:'pis',n:'Piscina y jacuzzi',c:'#64d2ff',url:'https://bahia-79.github.io/rutina/#recepcion-piscina'},{k:'qr',e:'jqr',n:'Registro QR · Manillas',c:'#ff6482',url:'https://b79-proxy.onrender.com/?action=html&page=registro',marco:1,mas:[['Registro y manillas','https://b79-proxy.onrender.com/?action=html&page=registro'],['Crear cuentas','https://b79-proxy.onrender.com/?action=html&page=usuarios']]},{k:'eq',e:'jeq',n:'Reporte del equipo',c:'#ffd60a',url:'https://bahia-79.github.io/rutina/#recepcion-ranking'}];
 const J={fase:'offline',cam:null,lm:null,raf:0,audio:null};
