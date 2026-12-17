@@ -1298,7 +1298,7 @@ const SY=(()=>{
  return {toca(){m.sucio=true;gm();pronto(500)},ciclo,estado:()=>({...m,base:undefined,ok}),mz}})();
 
 /* ---------- Versión nueva (10-dic): la página se actualiza sola, sin pedir recargar ---------- */
-const VER='20261217092209';
+const VER='20261217094013';
 (function(){let avisado=0;
  const mirar=()=>{if(document.hidden||location.protocol==='file:')return;fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='(\d{14})'/);if(!m||!/^\d{14}$/.test(VER)||m[1]<=VER)return;
    const ocupado=(typeof rq!=='undefined'&&Object.keys(rq).length)||(typeof f!=='undefined'&&Object.keys(f).some(k=>f[k]))||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));
@@ -1420,7 +1420,7 @@ const HUES=(()=>{const w=document.createElement('div');w.id='huw';w.hidden=true;
  const reubicar=()=>{if(w.style.top)requestAnimationFrame(()=>poner(parseFloat(w.style.left),parseFloat(w.style.top)))};addEventListener('resize',reubicar);
  try{const pos=JSON.parse(localStorage.getItem('b79hues_pos')||'null');if(pos){w.style.left=pos[0]+'px';w.style.top=pos[1]+'px';w.style.right='auto';w.style.bottom='auto'}}catch(e){}
  pintar();
- setInterval(()=>{const B=document.body, ver=typeof yo!=='undefined'&&!!yo&&(!B.classList.contains('jv')||B.classList.contains('j-area'));if(w.hidden===ver){w.hidden=!ver;if(!ver&&abierto)cerrar()}if(ver&&abierto)traer()},400);   /* misma regla que el asistente: se ve dentro de las áreas, no en la puerta ni en el mapa */
+ setInterval(()=>{const B=document.body, ver=typeof yo!=='undefined'&&!!yo;if(w.hidden===ver){w.hidden=!ver;if(!ver&&abierto)cerrar()}if(ver&&abierto)traer()},400);   /* se ve apenas alguien entra con su nombre: en el mapa y dentro de las áreas (Deibys no lo encontraba, 17-dic) */
  return {abrir,cerrar,pon:v=>{hab=String(v).replace(/\D/g,'').slice(0,3);res()},ir:k=>{hab=String(k);const i=w.querySelector('#huhab');if(i)i.value=hab;res()},poner:l=>{L=l;ult=Date.now();if(abierto)res()}}})();
 /* ===== J.A.R.V.I.S. Recepción · puerta, escaneo, arranque y mapa (misma secuencia que JARVIS) ===== */
 const AR=[{k:'hk',e:'jhk',n:'Housekeeping',c:'#40c8e0',url:'https://bahia-79.github.io/rutina/#recepcion'},{k:'wa',e:'jwa',n:'WhatsApp · Respuestas',c:'#25d366'},{k:'fac',e:'jfac',n:'Facturas',c:'#ac8e68'},{k:'nevera',e:'jnev',n:'Nevera · Market',c:'#0a84ff'},{k:'vou',e:'jvou',n:'Vouchers y pagos',c:'#ff9f0a'},{k:'menor',e:'jmen',n:'Caja menor',c:'#30d158'},{k:'fuerte',e:'jfue',n:'Caja fuerte',c:'#bf5af2'},{k:'asis',e:'jasi',n:'Asistencia',c:'#00c7be'},{k:'ins',e:'jins',n:'Insumos y compras',c:'#5e5ce6'},{k:'rep',e:'jrep',n:'Reportes',c:'#ff375f'},{k:'pis',e:'pis',n:'Piscina y jacuzzi',c:'#64d2ff',url:'https://bahia-79.github.io/rutina/#recepcion-piscina'},{k:'qr',e:'jqr',n:'Registro QR · Manillas',c:'#ff6482',url:'https://b79-proxy.onrender.com/?action=html&page=registro',marco:1,mas:[['Registro y manillas','https://b79-proxy.onrender.com/?action=html&page=registro'],['Crear cuentas','https://b79-proxy.onrender.com/?action=html&page=usuarios']]},{k:'eq',e:'jeq',n:'Reporte del equipo',c:'#ffd60a',url:'https://bahia-79.github.io/rutina/#recepcion-ranking'}];
