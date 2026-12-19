@@ -936,10 +936,13 @@ function cierreV(){const l=czL().slice().sort((a,b)=>a.ts-b.ts), u=l[l.length-1]
  :`<div class="bts"><button class="bt" onclick="f={cz:1};pintar()">${I('candado',17)}Cerrar caja y entregar turno</button></div>`}
  ${l.length?`<h3 style="margin-top:16px">Entregas de turno</h3>${l.slice(-12).reverse().map(fila).join('')}`:''}</div>`}
 /* ---------- Reporte diario de caja menor para WhatsApp (pedido de Dayanna) ---------- */
-function cmTexto(){const c=D.menor, l=c.mov.filter(x=>x.f===hoy()&&!x.an).sort((a,b)=>(a.ts||0)-(b.ts||0)), ef=l.filter(x=>!x.tr), suma=a=>a.reduce((n,x)=>n+Math.abs(x.v),0);
+function cmTurno(){cjMig(D.menor);const l=czL().slice().sort((a,b)=>a.ts-b.ts), u=l[l.length-1], mio=!!u&&u.q===yo.n&&Date.now()-u.ts<2*CZ_ANT, ref=mio?u.ts:Date.now(), a=mio?l[l.length-2]:u, ent=a&&ref-a.ts<16*CZ_ANT?a:null;
+ return {ent,hasta:mio?u.ts:Infinity,desde:ent?ent.ts:czCorte(ref-CZ_ANT).ts}}
+function cmTexto(){const T=cmTurno(), c=D.menor, l=c.mov.filter(x=>(x.ts||0)>T.desde&&(x.ts||0)<=T.hasta&&!x.an).sort((a,b)=>(a.ts||0)-(b.ts||0)), ef=l.filter(x=>!x.tr), suma=a=>a.reduce((n,x)=>n+Math.abs(x.v),0);
  const bloque=(t,a,otro)=>'\n\n*'+t+'*\n'+(a.length?a.map((x,i)=>(i+1)+'. '+(otro?(x.v<0?'Salió':'Entró')+' ('+(x.fp||'Transferencia')+') ':'')+$$(Math.abs(x.v))+' · '+x.t+' · '+x.q+' '+x.h).join('\n')+(otro?'':'\n*Total: '+$$(suma(a))+'*'):'Sin movimientos');
  const ot=l.filter(x=>x.tr);
- return '*REPORTE DE CAJA MENOR · Bahía 79*\n'+new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})+' · '+hora()+'\nEnvía: '+yo.n+'\n\nSaldo antes de los movimientos de hoy: '+$$(c.saldo-ef.reduce((n,x)=>n+x.v,0))+bloque('ENTRADAS EN EFECTIVO',ef.filter(x=>x.v>0))+bloque('SALIDAS Y PAGOS EN EFECTIVO',ef.filter(x=>x.v<0))+(ot.length?bloque('TRANSFERENCIA Y DATÁFONO (no cambian el efectivo)',ot,1):'')+'\n\n*SALDO QUE QUEDA EN CAJA: '+$$(c.saldo)+'*'}
+ return '*REPORTE DE CAJA MENOR · Bahía 79*\n'+new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})+' · '+hora()+'\nEnvía: '+yo.n+'\nTurno desde: '+new Date(T.desde).toLocaleString('es-CO',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})+'\n\n'+(T.ent?'Caja menor que entregó '+(T.ent.nom||T.ent.q)+': '+$$(T.ent.v)+(T.ent.v!==T.ent.sis?' (el sistema decía '+$$(T.ent.sis)+')':''):'Sin entrega de turno anotada. Caja menor al empezar (según el sistema): '+$$(c.saldo-c.mov.filter(x=>(x.ts||0)>T.desde&&!x.an&&!x.tr).reduce((n,x)=>n+x.v,0)))+'\nCaja fuerte: '+$$(D.fuerte.saldo)+bloque('ENTRADAS EN EFECTIVO',ef.filter(x=>x.v>0))+bloque('SALIDAS Y PAGOS EN EFECTIVO',ef.filter(x=>x.v<0))+(ot.length?bloque('TRANSFERENCIA Y DATÁFONO (no cambian el efectivo)',ot,1):'')+cmSaldos(c.saldo-c.mov.filter(x=>(x.ts||0)>T.hasta&&!x.an&&!x.tr).reduce((n,x)=>n+x.v,0))}
+function cmSaldos(m){return '\n\n*SALDO CAJA MENOR: '+$$(m)+'*\n*SALDO CAJA FUERTE: '+$$(D.fuerte.saldo)+'*\n*SUMA DE AMBAS: '+$$(m+D.fuerte.saldo)+'*'}
 function cmCopiar(){copiar(cmTexto(),'Reporte copiado. Abre WhatsApp y pégalo')}
 function cmEnviar(){if(!navigator.share)return cmCopiar();navigator.share({text:cmTexto()}).catch(e=>{if(!e||e.name!=='AbortError')cmCopiar()})}
 function caja(k,tit){const c=D[k], todo=cjLista(k), l=(cjTodo?todo.slice(-80):todo.filter(o=>o.x.f===hoy())).reverse(), ed=puedeEd(), E=k==='fuerte'?['Guardé','Saqué']:['Entró','Salió'];
@@ -1321,7 +1324,7 @@ const SY=(()=>{
  return {toca(){m.sucio=true;gm();pronto(500)},ciclo,estado:()=>({...m,base:undefined,ok}),mz}})();
 
 /* ---------- Versión nueva (10-dic): la página se actualiza sola, sin pedir recargar ---------- */
-const VER='20261218224707';
+const VER='20261218234521';
 (function(){let avisado=0;
  const mirar=()=>{if(document.hidden||location.protocol==='file:')return;fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='(\d{14})'/);if(!m||!/^\d{14}$/.test(VER)||m[1]<=VER)return;
    const ocupado=(typeof rq!=='undefined'&&Object.keys(rq).length)||(typeof f!=='undefined'&&Object.keys(f).some(k=>f[k]))||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));
