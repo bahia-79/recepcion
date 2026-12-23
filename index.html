@@ -999,8 +999,8 @@ const HK=(()=>{
  /* las novedades escritas solo traen la hora en texto: «8:05 a. m.» */
  function tsDe(d,h){const m=String(h||'').match(/(\d{1,2}):(\d{2})\s*([ap])?/i), H=m?(m[3]?+m[1]%12+(/p/i.test(m[3])?12:0):+m[1]):12;return Date.parse(d+'T'+String(H).padStart(2,'0')+':'+(m?m[2]:'00'))||0}
  function repinta(){const e=document.activeElement;if(yo&&tab==='rep'&&(!e||!/INPUT|TEXTAREA/.test(e.tagName)))pintar()}
- function clase(n){if(n.para==='rep')return /^Zona social/.test(n.tipo||'')?'Zona común':n.tipo||'Reporte';if(n.para==='ing')return (n.mal||[]).length&&!n.elim?'Entrega con novedad':'';return n.para?'':'Daño'}
- function estadoN(n,k){if(k==='Entrega con novedad')return 'Anotado';if(n.ok)return k==='Daño'?'Resuelto':'Visto';if(k!=='Daño')return 'Sin revisar';return n.est==='por_cerrar'?'Falta que Supervisión lo revise':n.est==='en_curso'?'En arreglo':'Pendiente'}
+ function clase(n){if(n.para==='rep')return /^Zona social/.test(n.tipo||'')?'Zona común':n.tipo||'Reporte';if(n.para==='ing')return (n.mal||[]).length&&!n.elim?'Entrega con novedad':'';return n.para?'':/^Trabajo · /.test(n.tipo||'')?'Trabajo':'Daño'}
+ function estadoN(n,k){const tr=k==='Trabajo';if(k==='Entrega con novedad')return 'Anotado';if(n.ok)return tr||k==='Daño'?'Resuelto':'Visto';if(!tr&&k!=='Daño')return 'Sin revisar';return n.est==='por_cerrar'?'Falta que Supervisión lo revise':n.est==='en_curso'?(tr?'En proceso':'En arreglo'):'Pendiente'}
  /* ---- Quién es quién. La Rutina guarda «Camarera 1 = Ana» solo por ese día: el puesto rota y el nombre vence. Todo se cuenta por persona, no por puesto ---- */
  const esCam=k=>/^Camarera \d+$/.test(k), sinN=k=>'Sin nombre ('+k+')';
  const mins=h=>{const m=String(h||'').match(/(\d{1,2}):(\d{2})\s*([ap])?/i);if(!m)return null;let x=(m[3]?+m[1]%12+(/p/i.test(m[3])?12:0):+m[1])*60+ +m[2];return x<360?x+1440:x};
@@ -1033,7 +1033,7 @@ const HK=(()=>{
  function hizoAseo(n,f,t){const d=DM.get(f);return quienes(n.cam,f,t).length?String(n.cam).split(' + ').map(k=>{const h=d&&d.hizo.filter(x=>x[1]===String(n.hab)&&x[2]===k&&(x[0]==null||t==null||x[0]<=t)).pop();return h?rotulo(sigue(llave(h[3]))):persona(k,f,t)}).join(' + '):''}
  function todos(){const m=new Map(), pon=(novs,cont)=>(novs||[]).forEach(n=>{const k=clase(n);if(!k||m.has(n.id)||!(n.id>1.6e12))return;const f=dT(n.id), t=mins(n.hora);
     m.set(n.id,{ts:n.id,f,fr:new Date(n.id).toLocaleDateString('sv-SE'),h:n.hora||'',k,lug:n.hab==='ZS'?String(n.tipo).replace(/^Zona social: /,''):/^\d+$/.test(n.hab)?'Hab. '+n.hab:String(n.hab||''),
-     t:k==='Entrega con novedad'?n.mal.map(x=>x.i+(x.t?' ('+x.t+')':'')).join(', '):k==='Daño'?[n.tipo,n.txt].filter(Boolean).join(' · '):n.txt||'',q:quienes(n.quien,f,t).join(' + '),cam:hizoAseo(n,f,t),urg:!!n.pri,e:estadoN(n,k),ab:!n.ok&&k!=='Entrega con novedad',at:n.ok?[quienes(n.listoPor||n.okQuien,cont,mins(n.ok)).join(' + '),n.ok===true?'':n.ok].filter(Boolean).join(' · '):'',hecho:n.hecho||'',fotos:[n.foto,n.foto2].flatMap(s=>String(s||'').split(' ')).filter(x=>IDF.test(x))})});
+     t:k==='Entrega con novedad'?n.mal.map(x=>x.i+(x.t?' ('+x.t+')':'')).join(', '):k==='Daño'||k==='Trabajo'?[String(n.tipo||'').replace(/^Trabajo · /,''),n.txt].filter(Boolean).join(' · '):n.txt||'',q:quienes(n.quien,f,t).join(' + '),cam:hizoAseo(n,f,t),urg:!!n.pri,e:estadoN(n,k),ab:!n.ok&&k!=='Entrega con novedad',at:n.ok?[quienes(n.listoPor||n.okQuien,cont,mins(n.ok)).join(' + '),n.ok===true?'':n.ok].filter(Boolean).join(' · '):'',hecho:n.hecho||'',fotos:[n.foto,n.foto2].flatMap(s=>String(s||'').split(' ')).filter(x=>IDF.test(x))})});
   /* primero el estado de ahora; un daño que pasó de un día a otro se cuenta una sola vez, con quien estaba el día que se reportó */
   if(RUT)pon(RUT.novs,RUT.fecha);(dias||[]).slice().sort((a,b)=>a.fecha<b.fecha?1:-1).forEach(d=>pon((d.datos||{}).novs,d.fecha));
   const l=[...m.values()];
@@ -1054,7 +1054,7 @@ const HK=(()=>{
   return {c:['Fecha','Hora','Tipo','Lugar','Qué pasó','Fotos y videos','Reportó','Quién hizo el aseo','Estado','Quién lo atendió','Qué se hizo'],f:[...h.map(r),...v.map(x=>({...r(x),viejo:1}))]}}
  const sin=t=>String(t).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
  const filtra=t=>{const q=sin(bus.trim());return q?t.f.filter(r=>r.v.some(c=>sin(c).includes(q))):t.f};
- const color=e=>/^(Pendiente|Sin revisar|Sin nombre)/.test(e)?'r':/^(En arreglo|Falta que)/.test(e)?'a':/^Anotado/.test(e)?'':'v';
+ const color=e=>/^(Pendiente|Sin revisar|Sin nombre)/.test(e)?'r':/^(En arreglo|En proceso|Falta que)/.test(e)?'a':/^Anotado/.test(e)?'':'v';
  function preguntas(){if(hj!=='cam'&&hj!=='tur')return '';const l=parecidos(), un=Object.entries(ig()).filter(([,x])=>x&&x.v===1), sn=turnos().filter(r=>r.includes('Sin nombre')).length;
   return (sn?'<div class="hkp r"><span><b>'+(sn===1?'1 día':sn+' días')+' con camareras sin nombre.</b> Hay que escribirlo en la Rutina, en «Asignar nombre».</span></div>':'')+l.slice(0,5).map((p,i)=>'<div class="hkp"><span>¿<b>'+esc(rotulo(p.de))+'</b> y <b>'+esc(rotulo(p.a))+'</b> son la misma persona?</span><button onclick="HK.decide('+i+',1)">Sí, es la misma</button><button onclick="HK.decide('+i+',0)">No, son distintas</button></div>').join('')+(un.length?'<div class="hkp g"><span>Unidas a mano: '+un.map(([id,x])=>esc(rotulo(x.de))+' = '+esc(rotulo(x.a))+' <button onclick="HK.separa('+esc(JSON.stringify(id)).replace(/"/g,'&quot;')+')">Separar</button>').join(' ')+'</span></div>':'')}
  function cuerpo(){const t=tabla(), l=filtra(t), nc=t.c.length, L=i=>String.fromCharCode(65+i), carga=!RUT&&!rutErr||!dias&&!falla;let ya=0;
@@ -1435,7 +1435,7 @@ const SY=(()=>{
  return {toca(){m.sucio=true;gm();pronto(500)},ciclo,estado:()=>({...m,base:undefined,ok}),mz}})();
 
 /* ---------- Versión nueva (10-dic): la página se actualiza sola, sin pedir recargar ---------- */
-const VER='20261222220000';
+const VER='20261223141500';
 (function(){let avisado=0;
  const mirar=()=>{if(document.hidden||location.protocol==='file:')return;fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='(\d{14})'/);if(!m||!/^\d{14}$/.test(VER)||m[1]<=VER)return;
    const ocupado=(typeof rq!=='undefined'&&Object.keys(rq).length)||(typeof f!=='undefined'&&Object.keys(f).some(k=>f[k]))||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));
