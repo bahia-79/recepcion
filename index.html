@@ -792,17 +792,15 @@ function rtPop(k,i,d){const b=[...document.querySelectorAll('.rt .step button')]
 function rtSet(k,i,x){const v=parseInt(String(x).replace(/\D/g,''),10);rq[k+i]=isNaN(v)?0:Math.min(9999,v);pintar()}
 function rtPasar(i,c){const p=D.prods[i];c=Math.min(c,p.alm);if(c<1)return aviso('No queda '+p.n+' en el almacén');p.alm-=c;p.nev+=c;delete rq['n'+i];delete rq['a'+i];nlog(p.n,'rellenar',c);pintar();aviso(c+' '+p.n+' pasaron a la nevera',2200)}
 const rtTotal=()=>D.prods.reduce((n,p,i)=>n+rtV(i)*p.precio,0);
-/* Ventas del reporte de nevera: por turno y persona. Toma lo vendido desde el reporte anterior o desde que empezó el turno, aunque pase la medianoche o se copie dos veces */
+/* Ventas del reporte de nevera: solo turno y unidades (sin precios, forma de pago, hora ni vendedor, pedido el 2026-12-25). Toma lo vendido desde el reporte anterior o desde que empezó el turno, aunque pase la medianoche o se copie dos veces */
 const nvTur=ts=>{const c=czCorte(ts);return {ts:c.ts,n:CZ_N[c.h===6?14:c.h===14?22:6]}}, nvCambio=()=>{const a=nvTur(Date.now());return Date.now()-a.ts<CZ_ANT?[nvTur(a.ts-1),a]:null};
 /* en la primera hora después del cambio se pregunta de qué turno son; viene puesto el que sale, menos para quien ya recibió la caja */
 function nvElige(){const c=nvCambio();if(!c)return null;if(c.some(x=>x.ts===rq.tu))return rq.tu;const u=czL().slice().sort((a,b)=>a.ts-b.ts).pop();return u&&u.a===yo.n&&u.ts>c[1].ts-CZ_ANT?c[1].ts:c[0].ts}
 function nvVentas(){const ya=Date.now(), ini=czCorte(ya-CZ_ANT).ts, u=D.turnos.filter(t=>!(t.q===yo.n&&ya-(t.ts||0)<2*CZ_ANT)).slice(-1)[0], desde=Math.max(ya-24*CZ_ANT,Math.min(ini,(u&&u.ts)||0));
- const l=D.ventas.filter(x=>!x.an&&(x.ts||0)>desde).sort((a,b)=>a.ts-b.ts), it=o=>Object.entries(o).map(([n,k])=>k+' '+n).join(', '), g=new Map(), dia=ts=>new Date(ts).toLocaleDateString('es-CO',{day:'numeric',month:'long'});
- if(!l.length){const t=nvTur(nvElige()||ya);return '\n\n*VENTAS HECHAS*\nTurno: '+t.n+' ('+dia(t.ts)+')\nReporta: '+yo.n+'\nSin ventas'}
- l.forEach(x=>{const t=nvTur(x.tui||x.ts), k=t.ts+'|'+x.q;if(!g.has(k))g.set(k,{t,q:x.q,l:[]});g.get(k).l.push(x)});
- const pago=a=>{const p=FP.map(k=>[k,a.filter(x=>(x.fp||FP[0])===k).reduce((n,x)=>n+x.total,0)]).filter(x=>x[1]);return ' ('+p.map(x=>x[0].toLowerCase()+' '+$$(x[1])).join(' · ')+')'}, suma=a=>a.reduce((n,x)=>n+x.total,0);
- return '\n\n*VENTAS HECHAS*\n'+[...g.values()].sort((a,b)=>a.t.ts-b.t.ts).map(({t,q,l})=>{const un={};l.forEach(x=>Object.entries(x.items||{}).forEach(([n,k])=>un[n]=(un[n]||0)+k));
-  return '*Turno:* '+t.n+' ('+dia(t.ts)+')\n*Vendió:* '+q+'\n'+l.map(x=>'• '+it(x.items||{})+' · '+$$(x.total)+' · '+(x.fp||FP[0])+' · '+x.h).join('\n')+(l.length>1?'\nUnidades: '+it(un):'')+'\n*Total:* '+$$(suma(l))+pago(l)}).join('\n\n')+(g.size>1?'\n\n*TOTAL VENDIDO: '+$$(suma(l))+'*':'')}
+ const cab=ts=>{const t=nvTur(ts);return '*Turno:* '+t.n+' ('+new Date(t.ts).toLocaleDateString('es-CO',{day:'numeric',month:'long'})+')\n'}, g={};
+ D.ventas.filter(x=>!x.an&&(x.ts||0)>desde).forEach(x=>{const k=nvTur(x.tui||x.ts).ts, u=g[k]=g[k]||{};Object.entries(x.items||{}).forEach(([n,c])=>u[n]=(u[n]||0)+c)});
+ const ks=Object.keys(g).map(Number).sort((a,b)=>a-b);
+ return '\n\n*VENTAS HECHAS*\n'+(ks.length?ks.map(k=>cab(k)+Object.entries(g[k]).map(([n,c])=>'• '+c+' '+n).join('\n')).join('\n\n'):cab(nvElige()||ya)+'Sin ventas')}
 function rtTexto(){return `*INVENTARIO - ${String(yo.n).toUpperCase()}*\n${new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long'})} · ${hora()}\n`+D.prods.map(p=>`*${p.n}:* ${p.nev}`).join('\n')+nvVentas()}
 function rtGuardar(){const it=D.prods.map((p,i)=>[p,rtV(i)]).filter(x=>x[1]>0), cuenta=D.prods.map((p,i)=>[rtN(i),rtA(i)]);
  D.prods.forEach((p,i)=>{if(rtL(i))D.nevLog.push({f:hoy(),h:hora(),ts:Date.now(),q:yo.n,p:p.n,tipo:'llegó',c:rtL(i),nota:''})});
@@ -1566,7 +1564,7 @@ const LIMR = (() => {
   return { tog, visto, fin, leer, quitaF, verF, tomar, grabar, adjuntar, filas, suma2, cerrar: () => { hoja = 0; pinta() }, abre: id => { hoja = id; pinta() } }
 })();
 
-const VER='20261225230000';
+const VER='20261226000000';
 (function(){let avisado=0;
  const mirar=()=>{if(document.hidden||location.protocol==='file:')return;fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='(\d{14})'/);if(!m||!/^\d{14}$/.test(VER)||m[1]<=VER)return;
    const ocupado=(typeof rq!=='undefined'&&Object.keys(rq).length)||(typeof f!=='undefined'&&Object.keys(f).some(k=>f[k]))||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));
