@@ -1032,15 +1032,27 @@ function cierreV(){const l=czL().slice().sort((a,b)=>a.ts-b.ts), u=l[l.length-1]
 /* ---------- Reporte diario de caja menor para WhatsApp (pedido de Dayanna) ---------- */
 function cmTurno(){cjMig(D.menor);const l=czL().slice().sort((a,b)=>a.ts-b.ts), u=l[l.length-1], mio=!!u&&u.q===yo.n&&Date.now()-u.ts<2*CZ_ANT, ref=mio?u.ts:Date.now(), a=mio?l[l.length-2]:u, ent=a&&ref-a.ts<16*CZ_ANT?a:null;
  return {ent,hasta:mio?u.ts:Infinity,desde:ent?ent.ts:czCorte(ref-CZ_ANT).ts}}
-function cmTexto(){const T=cmTurno(), c=D.menor, l=c.mov.filter(x=>(x.ts||0)>T.desde&&(x.ts||0)<=T.hasta&&!x.an).sort((a,b)=>(a.ts||0)-(b.ts||0)), ef=l.filter(x=>!x.tr), suma=a=>a.reduce((n,x)=>n+Math.abs(x.v),0);
- const bloque=(t,a,otro)=>'\n\n*'+t+'*\n'+(a.length?a.map((x,i)=>(i+1)+'. '+(otro?(x.v<0?'Salió':'Entró')+' ('+(x.fp||'Transferencia')+') ':'')+$$(Math.abs(x.v))+' · '+x.t+' · '+x.q+' '+x.h).join('\n')+(otro?'':'\n*Total: '+$$(suma(a))+'*'):'Sin movimientos');
- const ot=l.filter(x=>x.tr);
- return '*REPORTE DE CAJA MENOR · Bahía 79*\n'+new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})+' · '+hora()+'\nEnvía: '+yo.n+'\nTurno desde: '+new Date(T.desde).toLocaleString('es-CO',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})+'\n\n'+(T.ent?'Caja menor que entregó '+(T.ent.nom||T.ent.q)+': '+$$(T.ent.v)+(T.ent.v!==T.ent.sis?' (el sistema decía '+$$(T.ent.sis)+')':''):'Sin entrega de turno anotada. Caja menor al empezar (según el sistema): '+$$(c.saldo-c.mov.filter(x=>(x.ts||0)>T.desde&&!x.an&&!x.tr).reduce((n,x)=>n+x.v,0)))+'\nCaja fuerte: '+$$(D.fuerte.saldo)+bloque('ENTRADAS EN EFECTIVO',ef.filter(x=>x.v>0))+bloque('SALIDAS Y PAGOS EN EFECTIVO',ef.filter(x=>x.v<0))+(ot.length?bloque('TRANSFERENCIA Y DATÁFONO (no cambian el efectivo)',ot,1):'')+cmVentas(T)+cmSaldos(c.saldo-c.mov.filter(x=>(x.ts||0)>T.hasta&&!x.an&&!x.tr).reduce((n,x)=>n+x.v,0))}
-function cmVentas(T){const en=x=>(x.ts||0)>T.desde&&(x.ts||0)<=T.hasta, l=D.ventas.filter(x=>!x.an&&(x.f===hoy()||en(x))).sort((a,b)=>(a.ts||0)-(b.ts||0)), it=o=>Object.entries(o).map(([n,k])=>k+' '+n).join(', '), u={};
- if(!l.length)return '\n\n*VENTAS DE NEVERA (hoy y este turno)*\nSin ventas';
- l.forEach(x=>Object.entries(x.items||{}).forEach(([n,k])=>u[n]=(u[n]||0)+k));
- return '\n\n*VENTAS DE NEVERA (hoy y este turno)*\n'+l.map(x=>'• '+it(x.items||{})+' · '+$$(x.total)+' · '+(x.fp||'Efectivo')+' · '+x.q+' '+(x.f===hoy()?'':x.f+' ')+x.h+(en(x)?'':' (fuera de este turno)')).join('\n')+'\nUnidades: '+it(u)+'\n*Total vendido: '+$$(l.reduce((n,x)=>n+x.total,0))+'*'}
-function cmSaldos(m){return '\n\n*SALDO CAJA MENOR: '+$$(m)+'*\n*SALDO CAJA FUERTE: '+$$(D.fuerte.saldo)+'*\n*SUMA DE AMBAS: '+$$(m+D.fuerte.saldo)+'*'}
+/* 30-dic, pedido de Osman: cuadre de caja para WhatsApp. Es de una sola persona y su turno (A 6 a 2, B 2 a 10, C 10 a 6); primero el resultado, después las cuentas y al final el detalle. Sin ventas de nevera: Market es una sola línea con su total */
+const CM_L={6:'A',14:'B',22:'C'}, CM_H={6:CZ_N[14],14:CZ_N[22],22:CZ_N[6]};
+function cmDatos(){const T=cmTurno(), fin=Math.min(T.hasta,Date.now()), l=czL().slice().sort((a,b)=>a.ts-b.ts), u=T.hasta<Infinity?l[l.length-1]:null;let {ent,desde}=T;
+ /* si se quedó un turno sin cerrar, lo de ese turno no se le carga a quien reporta */
+ if(fin-desde>11*CZ_ANT){ent=null;desde=czCorte(fin-CZ_ANT).ts}
+ const ini=czCorte(desde+CZ_ANT), R=cjCalc(desde,T.hasta), c=D.menor;
+ return {u,ent,R,letra:CM_L[ini.h],horas:CM_H[ini.h],d1:new Date(ini.ts),d2:new Date(ini.ts+8*CZ_ANT-1),quien:u?(u.nom||u.q):yo.r==='recep'||!ent?yo.n:ent.a,l:c.mov.filter(x=>(x.ts||0)>desde&&(x.ts||0)<=T.hasta&&!x.an).sort((a,b)=>(a.ts||0)-(b.ts||0)),fue:u&&u.rep?u.rep.fue:D.fuerte.saldo}}
+/* junta cada pago con sus correcciones y todo Market en una línea */
+function cmLineas(a){const o=new Map();a.forEach(x=>{const mk=!x.tras&&cjCon(x)==='Market', k=mk?'mk':x.vou?'v'+x.vou:'m'+x.id, g=o.get(k)||{v:0,t:''};g.v+=x.v;if(mk)g.t='Market';else if(!x.rev||!g.t)g.t=x.per?x.per.n+' · '+x.per.tip+' ('+x.per.car+')':String(x.t).replace(/^Pago: /,'').replace(/^Sin nombre · /,'');o.set(k,g)});
+ return [...o.values()].filter(g=>g.v).map(g=>'• '+(g.v<0&&a.some(x=>x.v>0)?'−':'')+$$(Math.abs(g.v))+' · '+g.t).join('\n')}
+function cmTexto(){const {u,ent,R,letra,horas,d1,d2,quien,l,fue}=cmDatos(), dif=u?u.v-u.sis:0, caja=u?u.v:R.esp, ef=l.filter(x=>!x.tr&&!x.tras), nt=l.filter(x=>x.tr), dt=x=>/^Dat/.test(x.fp||''), mes=d=>d.toLocaleDateString('es-CO',{month:'long'});
+ const fecha=d1.getDate()===d2.getDate()?d1.getDate()+' de '+mes(d1):d1.getDate()+(d1.getMonth()===d2.getMonth()?'':' de '+mes(d1))+' al '+d2.getDate()+' de '+mes(d2), sig=v=>v<0?cjNeg(v):$$(v);
+ const blo=(t,a,v)=>{const s=cmLineas(a);return s?'\n\n*'+t+': '+sig(v)+'*\n'+s:''}, su=a=>a.reduce((n,x)=>n+x.v,0);
+ const ray='\n――――――――――――――――';
+ return '*BAHÍA 79 APARTASUITE*\n*Cuadre de caja · Recepción*'+ray
+ +'\nResponsable: *'+quien+'*\nTurno: *'+letra+'* · '+horas+'\nFecha: '+fecha+' de '+d2.getFullYear()+(u?'\nEntrega a: '+u.a:'')
+ +'\n\nEstado: *'+(u?(dif?(dif<0?'FALTANTE DE ':'SOBRANTE DE ')+$$(Math.abs(dif)):'CAJA CUADRADA'):'TURNO EN CURSO')+'*'+(u&&u.nota?'\nObservación: '+u.nota:'')+ray
+ +'\n*RESUMEN DE EFECTIVO*\nSaldo recibido'+(ent?' de '+(ent.nom||ent.q):'')+': '+$$(R.ini)+'\nIngresos: '+(R.ent>0?'+':'')+sig(R.ent)+'\nEgresos: '+cjNeg(R.sal)+(R.tra?'\n'+(R.tra<0?'Traslado a Caja fuerte: ':'Traslado desde Caja fuerte: ')+cjSig(R.tra):'')+'\n*Saldo esperado: '+$$(R.esp)+'*'+(u?'\n*Saldo contado: '+$$(u.v)+'*':'')
+ +blo('INGRESOS EN EFECTIVO',ef.filter(x=>x.v>0||x.rev),R.ent)+blo('EGRESOS EN EFECTIVO',ef.filter(x=>x.v<0&&!x.rev),R.sal)
+ +blo('TRANSFERENCIAS',nt.filter(x=>!dt(x)),su(nt.filter(x=>!dt(x))))+blo('DATÁFONO',nt.filter(dt),su(nt.filter(dt)))
+ +ray+'\n*SALDOS FINALES*\nCaja menor: '+$$(caja)+'\nCaja fuerte: '+$$(fue)+'\n*Total: '+$$(caja+fue)+'*'}
 function cmCopiar(){copiar(cmTexto(),'Reporte copiado. Abre WhatsApp y pégalo')}
 function cmEnviar(){const cel=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
  if(!cel){copiar(cmTexto(),'Reporte copiado. Pégalo en el grupo de WhatsApp');f.cmw=1;return pintar()}
@@ -1903,7 +1915,7 @@ const LIMR = (() => {
   return { mio, tog, visto, fin, leer, quitaF, verF, tomar, grabar, adjuntar, filas, suma2, cerrar: () => { hoja = 0; pinta() }, abre: id => { hoja = id; pinta() } }
 })();
 
-const VER='20261230050000';
+const VER='20261230060000';
 (function(){let avisado=0;
  const mirar=()=>{if(document.hidden||location.protocol==='file:')return;fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const VER='(\d{14})'/);if(!m||!/^\d{14}$/.test(VER)||m[1]<=VER)return;
    const ocupado=(typeof rq!=='undefined'&&Object.keys(rq).length)||(typeof f!=='undefined'&&Object.keys(f).some(k=>f[k]))||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));
